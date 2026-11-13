@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-13 21:20+0000\n"
+"POT-Creation-Date: 2026-11-13 22:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -87,11 +87,11 @@ msgid_plural "≈ %(gb)s GB of RAM · %(num)d machines · downloaded when it sta
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/checker.html:14
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/checker.html:15
 msgid "Searching Hugging Face…"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/checker.html:15
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/checker.html:16
 msgid "Could not check it."
 msgstr ""
 

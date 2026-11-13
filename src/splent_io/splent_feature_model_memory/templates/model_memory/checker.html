@@ -2,9 +2,10 @@
 (function () {
     // Checks the model on the booking form against the lab catalogue and
     // Hugging Face, says what it needs under the list, and tells the form
-    // with a "reservations:model-check" event ({model, ok}): the form keeps
+    // with a "reservations:model-check" event ({model, ok, gb}): the form keeps
     // its button off until the model typed by hand is known to exist and
-    // to fit. "ok": null means "still looking".
+    // to fit, and says where it would go. "ok": null means "still looking";
+    // "gb" is the memory it needs, when known.
     var url = "{{ url_for('model_memory.api_memory') }}";
     var input = document.getElementById('model');
     var out = document.getElementById('model-check');
@@ -18,9 +19,9 @@
         out.textContent = text;
         out.classList.toggle('text-danger', !!bad);
     }
-    function tell(name, ok) {
+    function tell(name, ok, gb) {
         form.dispatchEvent(new CustomEvent('reservations:model-check', {
-            bubbles: true, detail: {model: name, ok: ok}
+            bubbles: true, detail: {model: name, ok: ok, gb: gb || null}
         }));
     }
     function picked() {
@@ -44,7 +45,7 @@
             .then(function (data) {
                 if (asked !== name) return;
                 say(data.message, !data.ok);
-                tell(name, !!data.ok);
+                tell(name, !!data.ok, data.gb);
             })
             .catch(function () {
                 if (asked !== name) return;
