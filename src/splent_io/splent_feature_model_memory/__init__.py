@@ -17,7 +17,11 @@ def init_feature(app):
         register_model_suggestions,
     )
 
-    from splent_io.splent_feature_model_memory.catalogue import cached, resolve, suggestions
+    from splent_io.splent_feature_model_memory.catalogue import (
+        cached,
+        resolve,
+        suggestions,
+    )
     from splent_io.splent_feature_model_memory.hooks import checker
 
     register_model_suggestions(suggestions)

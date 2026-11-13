@@ -48,21 +48,38 @@ def test_a_catalogue_model_fits_one_machine_and_is_cached(signed_in):
 def test_hugging_face_sizes_need_both_machines(signed_in):
     data = signed_in.get("/api/model-memory?model=acme/big").get_json()
     # 140 GB of weights * 1.1 + 10
-    assert data["ok"] and data["gb"] == 164 and data["machines"] == 2 and not data["cached"]
+    assert (
+        data["ok"]
+        and data["gb"] == 164
+        and data["machines"] == 2
+        and not data["cached"]
+    )
     assert data["message"] == "≈ 164 GB de RAM · 2 equipos · se descarga al empezar"
 
 
 def test_a_model_too_big_for_everything_is_not_ok(signed_in, monkeypatch):
-    monkeypatch.setattr(catalogue, "fetch_model_info",
-                        lambda m: {"safetensors": {"parameters": {"BF16": 200_000_000_000}}})
+    monkeypatch.setattr(
+        catalogue,
+        "fetch_model_info",
+        lambda m: {"safetensors": {"parameters": {"BF16": 200_000_000_000}}},
+    )
     data = signed_in.get("/api/model-memory?model=acme/huge").get_json()
     assert not data["ok"] and "cuantizada" in data["message"]
 
 
 def test_unknown_or_unsized_models_say_why(signed_in):
-    assert "no existe" in signed_in.get("/api/model-memory?model=acme/missing").get_json()["message"]
-    assert "cuánto ocupa" in signed_in.get("/api/model-memory?model=acme/nosize").get_json()["message"]
-    assert "organización/modelo" in signed_in.get("/api/model-memory?model=nonsense").get_json()["message"]
+    assert (
+        "no existe"
+        in signed_in.get("/api/model-memory?model=acme/missing").get_json()["message"]
+    )
+    assert (
+        "cuánto ocupa"
+        in signed_in.get("/api/model-memory?model=acme/nosize").get_json()["message"]
+    )
+    assert (
+        "organización/modelo"
+        in signed_in.get("/api/model-memory?model=nonsense").get_json()["message"]
+    )
 
 
 def test_the_answers_in_english(signed_in, in_english):
@@ -70,8 +87,14 @@ def test_the_answers_in_english(signed_in, in_english):
     assert data["message"] == "≈ 80 GB of RAM · 1 machine · cached"
     data = signed_in.get("/api/model-memory?model=acme/big").get_json()
     assert data["message"] == "≈ 164 GB of RAM · 2 machines · downloaded when it starts"
-    assert "does not exist" in signed_in.get("/api/model-memory?model=acme/missing").get_json()["message"]
-    assert "organisation/model" in signed_in.get("/api/model-memory?model=nonsense").get_json()["message"]
+    assert (
+        "does not exist"
+        in signed_in.get("/api/model-memory?model=acme/missing").get_json()["message"]
+    )
+    assert (
+        "organisation/model"
+        in signed_in.get("/api/model-memory?model=nonsense").get_json()["message"]
+    )
 
 
 def test_the_live_check_speaks_the_reader_s_language(signed_in, in_english):
@@ -89,9 +112,13 @@ def test_the_booking_form_lists_the_catalogue_without_a_ram_field(signed_in):
     html = signed_in.get("/book").get_data(as_text=True)
     assert 'id="model_pick"' in html and 'value="openai/gpt-oss-120b"' in html
     gpt = html.split('value="openai/gpt-oss-120b"', 1)[1].split("</li>", 1)[0]
-    assert '<span class="name">gpt-oss-120b</span><span class="org">openai</span>' in gpt
+    assert (
+        '<span class="name">gpt-oss-120b</span><span class="org">openai</span>' in gpt
+    )
     assert "80 GB de RAM" in gpt and "en caché" in gpt
-    llama = html.split('value="meta-llama/Llama-3.3-70B-Instruct"', 1)[1].split("</li>", 1)[0]
+    llama = html.split('value="meta-llama/Llama-3.3-70B-Instruct"', 1)[1].split(
+        "</li>", 1
+    )[0]
     assert "160 GB de RAM" in llama and "2 equipos" in llama
     assert 'name="memory_gb"' not in html
     assert "Otro de Hugging Face" in html
@@ -104,8 +131,11 @@ def _book(client, **data):
 
     start = timeutil.to_local(timeutil.next_half_hour()) + timedelta(days=1)
     fmt = timeutil.FIELD_FORMAT
-    base = {"mode": "model", "start": start.strftime(fmt),
-            "end": (start + timedelta(hours=2)).strftime(fmt)}
+    base = {
+        "mode": "model",
+        "start": start.strftime(fmt),
+        "end": (start + timedelta(hours=2)).strftime(fmt),
+    }
     base.update(data)
     return client.post("/book", data=base)
 

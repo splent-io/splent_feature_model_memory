@@ -22,13 +22,24 @@ def api_memory():
         return jsonify(
             ok=False,
             gb=gb,
-            message=_("Needs ≈ %(gb)s GB of RAM and does not fit; try a quantised version.", gb=gb),
+            message=_(
+                "Needs ≈ %(gb)s GB of RAM and does not fit; try a quantised version.",
+                gb=gb,
+            ),
         )
     in_cache = request.args.get("model", "").strip().lower() in cached_models()
     if in_cache:
-        text = ngettext("≈ %(gb)s GB of RAM · %(num)d machine · cached",
-                        "≈ %(gb)s GB of RAM · %(num)d machines · cached", n, gb=gb)
+        text = ngettext(
+            "≈ %(gb)s GB of RAM · %(num)d machine · cached",
+            "≈ %(gb)s GB of RAM · %(num)d machines · cached",
+            n,
+            gb=gb,
+        )
     else:
-        text = ngettext("≈ %(gb)s GB of RAM · %(num)d machine · downloaded when it starts",
-                        "≈ %(gb)s GB of RAM · %(num)d machines · downloaded when it starts", n, gb=gb)
+        text = ngettext(
+            "≈ %(gb)s GB of RAM · %(num)d machine · downloaded when it starts",
+            "≈ %(gb)s GB of RAM · %(num)d machines · downloaded when it starts",
+            n,
+            gb=gb,
+        )
     return jsonify(ok=True, gb=gb, machines=n, cached=in_cache, message=text)

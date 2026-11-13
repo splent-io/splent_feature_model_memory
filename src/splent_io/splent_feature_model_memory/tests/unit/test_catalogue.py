@@ -42,7 +42,10 @@ def test_the_catalogue_is_sane():
 
 def test_the_catalogue_wins_and_ignores_case(hf):
     hf["openai/gpt-oss-120b"] = RuntimeError("must not be asked")
-    assert catalogue.estimate("  OpenAI/GPT-OSS-120B ") == (80, "catálogo del laboratorio")
+    assert catalogue.estimate("  OpenAI/GPT-OSS-120B ") == (
+        80,
+        "catálogo del laboratorio",
+    )
 
 
 @pytest.mark.parametrize(
@@ -50,7 +53,10 @@ def test_the_catalogue_wins_and_ignores_case(hf):
     [
         ({"BF16": 70_000_000_000}, 164),  # 140 GB * 1.1 + 10
         ({"F32": 1_000_000_000}, 15),  # 4.4 + 10 -> 15
-        ({"F8_E4M3": 100_000_000_000, "BF16": 1_000_000_000}, 123),  # 102 * 1.1 + 10 = 122.2
+        (
+            {"F8_E4M3": 100_000_000_000, "BF16": 1_000_000_000},
+            123,
+        ),  # 102 * 1.1 + 10 = 122.2
         ({"UNKNOWN": 10_000_000_000}, 32),  # unknown types count as 2 bytes
     ],
 )
@@ -62,12 +68,22 @@ def test_sizes_from_hugging_face(hf, params, gb):
 
 @pytest.mark.parametrize(
     "answer",
-    [{}, {"safetensors": None}, {"safetensors": {"parameters": []}}, {"safetensors": {"parameters": {"BF16": "70"}}},
-     {"safetensors": {"parameters": {"BF16": True}}}, {"safetensors": {"parameters": {"BF16": -5}}}, ["odd"]],
+    [
+        {},
+        {"safetensors": None},
+        {"safetensors": {"parameters": []}},
+        {"safetensors": {"parameters": {"BF16": "70"}}},
+        {"safetensors": {"parameters": {"BF16": True}}},
+        {"safetensors": {"parameters": {"BF16": -5}}},
+        ["odd"],
+    ],
 )
 def test_answers_without_a_size(hf, answer):
     hf["acme/model"] = answer
-    assert catalogue.estimate("acme/model") == (None, "Hugging Face no dice cuánto ocupa; elige otro.")
+    assert catalogue.estimate("acme/model") == (
+        None,
+        "Hugging Face no dice cuánto ocupa; elige otro.",
+    )
 
 
 def test_unknown_and_unreachable(hf):
@@ -79,7 +95,19 @@ def test_unknown_and_unreachable(hf):
     assert "no responde" in catalogue.estimate("acme/garbled")[1]
 
 
-@pytest.mark.parametrize("name", ["", "gpt", "a/b/c", "../etc/passwd", "acme/ model", "acme/m?x=1", "/model", "acme/"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "",
+        "gpt",
+        "a/b/c",
+        "../etc/passwd",
+        "acme/ model",
+        "acme/m?x=1",
+        "/model",
+        "acme/",
+    ],
+)
 def test_names_that_are_not_hugging_face_ids_are_not_sent(hf, name):
     hf[name] = RuntimeError("must not be asked")
     gb, why = catalogue.estimate(name)
@@ -93,9 +121,14 @@ def test_fetch_reads_json_and_treats_404_and_401_as_unknown(monkeypatch):
             if status:
                 raise urllib.error.HTTPError(url, status, "x", {}, io.BytesIO())
             return io.BytesIO(body)
+
         return urlopen
 
-    monkeypatch.setattr(catalogue.urllib.request, "urlopen", opener(body=json.dumps({"id": "acme/m"}).encode()))
+    monkeypatch.setattr(
+        catalogue.urllib.request,
+        "urlopen",
+        opener(body=json.dumps({"id": "acme/m"}).encode()),
+    )
     assert catalogue.fetch_model_info("acme/m") == {"id": "acme/m"}
     for status in (401, 404):
         monkeypatch.setattr(catalogue.urllib.request, "urlopen", opener(status))
@@ -119,7 +152,19 @@ def test_the_reasons_in_english(hf):
     hf["acme/model"] = {"safetensors": {"parameters": {"BF16": 70_000_000_000}}}
     with force_locale("en"):
         assert catalogue.estimate("openai/gpt-oss-120b") == (80, "lab catalogue")
-        assert catalogue.estimate("acme/model") == (164, "Hugging Face: 140 GB of weights + margin")
-        assert catalogue.estimate("acme/missing")[1] == "That model does not exist on Hugging Face (or it is private)."
-        assert catalogue.estimate("nonsense")[1] == "Type organisation/model, like Qwen/Qwen3-8B."
-    assert catalogue.estimate("acme/model") == (164, "Hugging Face: 140 GB de pesos + margen")
+        assert catalogue.estimate("acme/model") == (
+            164,
+            "Hugging Face: 140 GB of weights + margin",
+        )
+        assert (
+            catalogue.estimate("acme/missing")[1]
+            == "That model does not exist on Hugging Face (or it is private)."
+        )
+        assert (
+            catalogue.estimate("nonsense")[1]
+            == "Type organisation/model, like Qwen/Qwen3-8B."
+        )
+    assert catalogue.estimate("acme/model") == (
+        164,
+        "Hugging Face: 140 GB de pesos + margen",
+    )

@@ -22,8 +22,10 @@ def _ids(catalog):
 def test_every_message_is_translated_and_none_is_fuzzy():
     catalog = _read(PO, "es")
     untranslated = [
-        m.id for m in catalog
-        if m.id and (not m.string or (isinstance(m.string, tuple) and not all(m.string)))
+        m.id
+        for m in catalog
+        if m.id
+        and (not m.string or (isinstance(m.string, tuple) and not all(m.string)))
     ]
     fuzzy = [m.id for m in catalog if m.id and m.fuzzy]
     assert untranslated == [] and fuzzy == []

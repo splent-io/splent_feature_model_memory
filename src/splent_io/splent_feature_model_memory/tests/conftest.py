@@ -9,7 +9,9 @@ def in_english(test_app, test_client, monkeypatch):
     does not offer it."""
     supported = list(test_app.config.get("BABEL_SUPPORTED_LOCALES") or ["en"])
     if "en" not in supported:
-        monkeypatch.setitem(test_app.config, "BABEL_SUPPORTED_LOCALES", [*supported, "en"])
+        monkeypatch.setitem(
+            test_app.config, "BABEL_SUPPORTED_LOCALES", [*supported, "en"]
+        )
     with test_client.session_transaction() as session:
         session["locale"] = "en"
     return test_client
