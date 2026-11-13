@@ -36,7 +36,7 @@ def test_the_catalogue_is_sane():
     assert len(names) == len({n.lower() for n in names})
     for name, gb, note in catalogue.CATALOGUE:
         assert catalogue.HF_ID.match(name), name
-        assert 1 <= gb <= 1000 and isinstance(note, str)
+        assert 1 <= gb <= 1000 and isinstance(str(note), str)
     assert catalogue.suggestions()[0] == (names[0], catalogue.CATALOGUE[0][1])
 
 

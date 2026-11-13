@@ -12,18 +12,19 @@ import urllib.error
 import urllib.request
 
 from flask_babel import gettext as _
+from flask_babel import lazy_gettext as _l
 
 #: (Hugging Face id, GB to serve it with vLLM, note)
 CATALOGUE = [
-    ("openai/gpt-oss-20b", 24, "rápido, bueno para pruebas"),
-    ("openai/gpt-oss-120b", 80, "el más capaz que cabe en un equipo"),
+    ("openai/gpt-oss-20b", 24, _l("fast, good for trying things")),
+    ("openai/gpt-oss-120b", 80, _l("the most capable that fits on one machine")),
     ("Qwen/Qwen3-8B", 28, ""),
-    ("Qwen/Qwen3-30B-A3B", 75, "MoE, rápido"),
+    ("Qwen/Qwen3-30B-A3B", 75, _l("mixture of experts, fast")),
     ("Qwen/Qwen3-32B", 80, ""),
-    ("google/gemma-3-27b-it", 68, "admite imágenes"),
+    ("google/gemma-3-27b-it", 68, _l("understands images")),
     ("mistralai/Mistral-Small-3.2-24B-Instruct-2506", 60, ""),
     ("meta-llama/Llama-3.1-8B-Instruct", 28, ""),
-    ("meta-llama/Llama-3.3-70B-Instruct", 160, "necesita dos equipos"),
+    ("meta-llama/Llama-3.3-70B-Instruct", 160, _l("needs two machines")),
 ]
 
 BYTES_PER_TYPE = {

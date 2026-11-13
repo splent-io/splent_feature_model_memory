@@ -50,10 +50,10 @@ msgstr "Necesita ≈ %(gb)s GB de RAM y no cabe; prueba una versión cuantizada.
 
 #: src/splent_io/splent_feature_model_memory/routes.py:29
 #, python-format
-msgid "≈ %(gb)s GB of RAM · %(num)d machine · cached"
-msgid_plural "≈ %(gb)s GB of RAM · %(num)d machines · cached"
-msgstr[0] "≈ %(gb)s GB de RAM · %(num)d equipo · en caché"
-msgstr[1] "≈ %(gb)s GB de RAM · %(num)d equipos · en caché"
+msgid "≈ %(gb)s GB of RAM · %(num)d machine · already downloaded"
+msgid_plural "≈ %(gb)s GB of RAM · %(num)d machines · already downloaded"
+msgstr[0] "≈ %(gb)s GB de RAM · %(num)d equipo · ya descargado"
+msgstr[1] "≈ %(gb)s GB de RAM · %(num)d equipos · ya descargado"
 
 #: src/splent_io/splent_feature_model_memory/routes.py:32
 #, python-format
@@ -70,3 +70,41 @@ msgstr "Buscando en Hugging Face…"
 msgid "Could not check it."
 msgstr "No se pudo comprobar."
 
+msgid "fast, good for trying things"
+msgstr "rápido, bueno para pruebas"
+
+msgid "the most capable that fits on one machine"
+msgstr "el más capaz que cabe en un equipo"
+
+msgid "needs two machines"
+msgstr "necesita dos equipos"
+
+msgid "downloaded on %(where)s"
+msgstr "descargado en %(where)s"
+
+msgid "%(gb)s GB of RAM"
+msgstr "%(gb)s GB de RAM"
+
+msgid "A downloaded model starts in a minute or so; the rest are downloaded when the booking starts, a few minutes the first time. Any other model from Hugging Face can be booked too, from «Book»."
+msgstr "Un modelo descargado arranca en un minuto o así; los demás se descargan al empezar la reserva, unos minutos la primera vez. También se puede reservar cualquier otro modelo de Hugging Face, desde «Reservar»."
+
+msgid "understands images"
+msgstr "admite imágenes"
+
+msgid "downloaded"
+msgstr "descargado"
+
+msgid "Book"
+msgstr "Reservar"
+
+msgid "mixture of experts, fast"
+msgstr "mezcla de expertos, rápido"
+
+msgid "Available models"
+msgstr "Modelos disponibles"
+
+msgid "not downloaded yet"
+msgstr "aún sin descargar"
+
+msgid "%(num)s machines"
+msgstr "%(num)s equipos"

@@ -1,0 +1,45 @@
+{% extends shell('app') %}
+
+{% block title %}{{ _('Available models') }}{% endblock %}
+
+{% block content %}
+<style nonce="{{ csp_nonce() }}">
+.mm-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--s-border, #dee2e6); border-radius: var(--s-radius, .5rem); overflow: hidden; background: var(--s-surface, #fff); max-width: 56rem; }
+.mm-list > li { display: flex; align-items: center; gap: 1rem; padding: .8rem 1rem; }
+.mm-list > li + li { border-top: 1px solid var(--s-border, #dee2e6); }
+.mm-who { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+.mm-who .name { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.mm-who .org, .mm-who .note { display: block; font-size: .8rem; color: var(--s-muted, #6c757d); }
+.mm-tags { flex: none; display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+.mm-tag { font-size: .75rem; font-weight: 500; padding: .15rem .5rem; border-radius: 999px; background: var(--s-subtle, #f1f3f5); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mm-tag.is-cached { background: #e6f4ea; color: #1e6b34; }
+.mm-tag.is-many { background: #fff4e5; color: #8a4b00; }
+.mm-tag.is-missing { background: transparent; color: var(--s-muted, #6c757d); border: 1px dashed var(--s-border, #dee2e6); }
+</style>
+
+<h1 class="h2 mb-1"><b>{{ _('Available models') }}</b></h1>
+<p class="text-muted mb-4">{{ _('A downloaded model starts in a minute or so; the rest are downloaded when the booking starts, a few minutes the first time. Any other model from Hugging Face can be booked too, from «Book».') }}</p>
+
+<ul class="mm-list">
+{% for r in rows %}
+    {% set org, _sep, short = r.name.rpartition('/') %}
+    <li>
+        <span class="mm-who">
+            <span class="name">{{ short }}</span>
+            {% if org %}<span class="org">{{ org }}</span>{% endif %}
+            {% if r.note %}<span class="note">{{ r.note }}</span>{% endif %}
+        </span>
+        <span class="mm-tags">
+            {% if r.gb %}<span class="mm-tag">{{ _('%(gb)s GB of RAM', gb=r.gb) }}</span>{% endif %}
+            {% if r.machines and r.machines > 1 %}<span class="mm-tag is-many">{{ _('%(num)s machines', num=r.machines) }}</span>{% endif %}
+            {% if r.where is not none %}
+            <span class="mm-tag is-cached">{% if r.where %}{{ _('downloaded on %(where)s', where=nodes_label(r.where)) }}{% else %}{{ _('downloaded') }}{% endif %}</span>
+            {% else %}
+            <span class="mm-tag is-missing">{{ _('not downloaded yet') }}</span>
+            {% endif %}
+        </span>
+        <a class="btn btn-outline-primary btn-sm flex-none" href="{{ url_for('reservations.new', model=r.name) }}">{{ _('Book') }}</a>
+    </li>
+{% endfor %}
+</ul>
+{% endblock %}

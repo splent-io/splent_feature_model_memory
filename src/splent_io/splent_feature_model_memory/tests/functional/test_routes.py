@@ -42,7 +42,7 @@ def test_the_api_needs_an_account(test_client):
 def test_a_catalogue_model_fits_one_machine_and_is_cached(signed_in):
     data = signed_in.get("/api/model-memory?model=openai/gpt-oss-120b").get_json()
     assert data["ok"] and data["gb"] == 80 and data["machines"] == 1 and data["cached"]
-    assert data["message"] == "≈ 80 GB de RAM · 1 equipo · en caché"
+    assert data["message"] == "≈ 80 GB de RAM · 1 equipo · ya descargado"
 
 
 def test_hugging_face_sizes_need_both_machines(signed_in):
@@ -84,7 +84,7 @@ def test_unknown_or_unsized_models_say_why(signed_in):
 
 def test_the_answers_in_english(signed_in, in_english):
     data = signed_in.get("/api/model-memory?model=openai/gpt-oss-120b").get_json()
-    assert data["message"] == "≈ 80 GB of RAM · 1 machine · cached"
+    assert data["message"] == "≈ 80 GB of RAM · 1 machine · already downloaded"
     data = signed_in.get("/api/model-memory?model=acme/big").get_json()
     assert data["message"] == "≈ 164 GB of RAM · 2 machines · downloaded when it starts"
     assert (
@@ -115,7 +115,7 @@ def test_the_booking_form_lists_the_catalogue_without_a_ram_field(signed_in):
     assert (
         '<span class="name">gpt-oss-120b</span><span class="org">openai</span>' in gpt
     )
-    assert "80 GB de RAM" in gpt and "en caché" in gpt
+    assert "80 GB de RAM" in gpt and "descargado" in gpt
     llama = html.split('value="meta-llama/Llama-3.3-70B-Instruct"', 1)[1].split(
         "</li>", 1
     )[0]
@@ -178,3 +178,23 @@ def test_the_booking_form_waits_for_the_check_of_a_typed_model(signed_in):
     assert "getElementById('model_pick')" not in html
     assert 'id="book-submit"' in html
     assert "var GATE = true;" in html
+
+
+def test_the_models_page_says_what_is_downloaded_and_where(signed_in, monkeypatch):
+    from splent_io.splent_feature_reservations import registry
+
+    monkeypatch.setattr(
+        registry, "_cached", [lambda: {"Qwen/Qwen3-8B": [2], "acme/extra": [1]}]
+    )
+    html = signed_in.get("/models").get_data(as_text=True)
+    assert "descargado en Spark 2" in html
+    assert "extra" in html and "descargado en Spark 1" in html
+    assert "aún sin descargar" in html
+    assert "/book?model=Qwen" in html
+    assert 'href="/models"' in html
+    # The downloaded ones come first.
+    assert html.index("Qwen3-8B") < html.index("gpt-oss-20b")
+
+
+def test_the_models_page_needs_an_account(test_client):
+    assert test_client.get("/models").status_code == 302
