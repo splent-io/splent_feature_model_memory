@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_model_memory"
-version = "0.0.1"
+version = "0.1.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -60,7 +60,7 @@ signals  = []
 
 [tool.splent.contract.extensible]
 services  = []
-templates = ["model_memory/calculator.html"]
+templates = ["model_memory/checker.html"]
 models    = []
 hooks     = []
 routes    = true
