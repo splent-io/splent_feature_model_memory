@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_model_memory"
-version = "0.1.0"
+version = "0.1.1"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -43,7 +43,7 @@ description = "How much memory a model needs, from the lab catalogue or Hugging 
 archetype = "light"
 
 [tool.splent.contract.provides]
-routes     = ["/api/model-memory"]
+routes     = ["/api/model-memory", "/models"]
 blueprints = ["model_memory_bp"]
 models     = []
 commands   = []
@@ -60,7 +60,7 @@ signals  = []
 
 [tool.splent.contract.extensible]
 services  = []
-templates = ["model_memory/checker.html"]
+templates = ["model_memory/checker.html", "model_memory/models.html"]
 models    = []
 hooks     = []
 routes    = true
