@@ -39,23 +39,30 @@ exclude = ["*.tests", "*.tests.*"]
 cli_version = "1.63.1"
 
 [tool.splent.contract]
-description = "model_memory feature"
+description = "How much memory a model needs, from the lab catalogue or Hugging Face, with a calculator on the booking form"
+archetype = "light"
 
 [tool.splent.contract.provides]
-routes = ["/model_memory"]
+routes     = ["/api/model-memory"]
 blueprints = ["model_memory_bp"]
-models = []
-commands = []
+models     = []
+commands   = []
+hooks      = []
+services   = []
+signals    = []
+translations = ["es"]
+docker     = []
 
 [tool.splent.contract.requires]
-features = []
+features = ["reservations"]
 env_vars = []
+signals  = []
 
 [tool.splent.contract.extensible]
-services = []
-templates = []
-models = []
-hooks = []
-routes = false
+services  = []
+templates = ["model_memory/calculator.html"]
+models    = []
+hooks     = []
+routes    = true
 
 [tool.splent.config]

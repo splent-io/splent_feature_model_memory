@@ -1,0 +1,73 @@
+<script nonce="{{ csp_nonce() }}">
+(function () {
+    // Checks the model on the booking form against the lab catalogue and
+    // Hugging Face, says what it needs under the list, and tells the form
+    // with a "reservations:model-check" event ({model, ok}): the form keeps
+    // its button off until the model typed by hand is known to exist and
+    // to fit. "ok": null means "still looking".
+    var url = "{{ url_for('model_memory.api_memory') }}";
+    var input = document.getElementById('model');
+    var out = document.getElementById('model-check');
+    if (!input || !out) return;
+    var form = input.form || document;
+    var OTHER = '__other__';
+    var searching = {{ _('Searching Hugging Face…')|tojson }};
+    var failed = {{ _('Could not check it.')|tojson }};
+    var timer = null, asked = '';
+    function say(text, bad) {
+        out.textContent = text;
+        out.classList.toggle('text-danger', !!bad);
+    }
+    function tell(name, ok) {
+        form.dispatchEvent(new CustomEvent('reservations:model-check', {
+            bubbles: true, detail: {model: name, ok: ok}
+        }));
+    }
+    function picked() {
+        var r = document.querySelector('input[name="model_pick"]:checked');
+        return r ? r.value : null;
+    }
+    function current() {
+        var p = picked();
+        if (p !== null && p !== OTHER) return p;
+        return input.value;
+    }
+    function check(name) {
+        name = (name || '').trim();
+        clearTimeout(timer);
+        if (!name) { asked = ''; say(''); tell('', false); return; }
+        asked = name;
+        say(searching);
+        tell(name, null);
+        fetch(url + '?model=' + encodeURIComponent(name), {credentials: 'same-origin'})
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (asked !== name) return;
+                say(data.message, !data.ok);
+                tell(name, !!data.ok);
+            })
+            .catch(function () {
+                if (asked !== name) return;
+                say(failed, true);
+                tell(name, false);
+            });
+    }
+    input.addEventListener('input', function () {
+        clearTimeout(timer);
+        var name = input.value.trim();
+        asked = name;
+        tell(name, name ? null : false);
+        timer = setTimeout(function () { check(input.value); }, 500);
+    });
+    document.querySelectorAll('input[name="model_pick"]').forEach(function (r) {
+        r.addEventListener('change', function () { check(current()); });
+    });
+    // The form listens from its own script, further down the page: the
+    // first check waits for it.
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { check(current()); });
+    } else {
+        check(current());
+    }
+})();
+</script>

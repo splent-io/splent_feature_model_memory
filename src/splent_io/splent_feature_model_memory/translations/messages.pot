@@ -1,0 +1,71 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-13 14:11+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:79
+msgid "lab catalogue"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:81
+msgid "Type organisation/model, like Qwen/Qwen3-8B."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:85
+msgid "Hugging Face is not answering; try again in a while."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:87
+msgid "That model does not exist on Hugging Face (or it is private)."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:90
+msgid "Hugging Face does not say how big it is; pick another one."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:93
+#, python-format
+msgid "Hugging Face: %(gb)s GB of weights + margin"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/routes.py:25
+#, python-format
+msgid "Needs ≈ %(gb)s GB of RAM and does not fit; try a quantised version."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/routes.py:29
+#, python-format
+msgid "≈ %(gb)s GB of RAM · %(num)d machine · cached"
+msgid_plural "≈ %(gb)s GB of RAM · %(num)d machines · cached"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/splent_io/splent_feature_model_memory/routes.py:32
+#, python-format
+msgid "≈ %(gb)s GB of RAM · %(num)d machine · downloaded when it starts"
+msgid_plural "≈ %(gb)s GB of RAM · %(num)d machines · downloaded when it starts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/checker.html:8
+msgid "Searching Hugging Face…"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/checker.html:9
+msgid "Could not check it."
+msgstr ""
+

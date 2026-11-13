@@ -1,12 +1,150 @@
-"""
-Functional tests for splent_feature_model_memory.
+"""The RAM of a model, worked out for the booking form and enforced when booking."""
 
-Functional tests use Flask's test client to exercise full HTTP
-request/response cycles (GET, POST, redirects, rendered HTML).
-"""
+import pytest
+
+from splent_framework.db import db
+from splent_framework.helpers.test_helpers_auth import login
+from splent_io.splent_feature_auth.models import User
+from splent_io.splent_feature_model_memory import catalogue
 
 
-def test_index_is_reachable(test_client):
-    """Verify the feature index route exists (200 if public, 302 if login required)."""
-    response = test_client.get("/model_memory")
-    assert response.status_code in (200, 302)
+@pytest.fixture(autouse=True)
+def no_network(test_app, monkeypatch):
+    monkeypatch.setitem(test_app.config, "RESERVATIONS_NODES", "Spark 1,Spark 2")
+    monkeypatch.setitem(test_app.config, "RESERVATIONS_NODE_MEMORY_GB", 110)
+    monkeypatch.setitem(test_app.config, "MODEL_MEMORY_CACHED", "openai/gpt-oss-120b")
+
+    def fake(model):
+        if model == "acme/big":
+            return {"safetensors": {"parameters": {"BF16": 70_000_000_000}}}
+        if model == "acme/nosize":
+            return {}
+        return None
+
+    monkeypatch.setattr(catalogue, "fetch_model_info", fake)
+
+
+@pytest.fixture
+def signed_in(test_client):
+    with test_client.application.app_context():
+        user = User(email="ada@us.es", active=True, role="user")
+        user.set_password("test1234")
+        db.session.add(user)
+        db.session.commit()
+    login(test_client, "ada@us.es", "test1234")
+    return test_client
+
+
+def test_the_api_needs_an_account(test_client):
+    assert test_client.get("/api/model-memory?model=x/y").status_code == 302
+
+
+def test_a_catalogue_model_fits_one_machine_and_is_cached(signed_in):
+    data = signed_in.get("/api/model-memory?model=openai/gpt-oss-120b").get_json()
+    assert data["ok"] and data["gb"] == 80 and data["machines"] == 1 and data["cached"]
+    assert data["message"] == "≈ 80 GB de RAM · 1 equipo · en caché"
+
+
+def test_hugging_face_sizes_need_both_machines(signed_in):
+    data = signed_in.get("/api/model-memory?model=acme/big").get_json()
+    # 140 GB of weights * 1.1 + 10
+    assert data["ok"] and data["gb"] == 164 and data["machines"] == 2 and not data["cached"]
+    assert data["message"] == "≈ 164 GB de RAM · 2 equipos · se descarga al empezar"
+
+
+def test_a_model_too_big_for_everything_is_not_ok(signed_in, monkeypatch):
+    monkeypatch.setattr(catalogue, "fetch_model_info",
+                        lambda m: {"safetensors": {"parameters": {"BF16": 200_000_000_000}}})
+    data = signed_in.get("/api/model-memory?model=acme/huge").get_json()
+    assert not data["ok"] and "cuantizada" in data["message"]
+
+
+def test_unknown_or_unsized_models_say_why(signed_in):
+    assert "no existe" in signed_in.get("/api/model-memory?model=acme/missing").get_json()["message"]
+    assert "cuánto ocupa" in signed_in.get("/api/model-memory?model=acme/nosize").get_json()["message"]
+    assert "organización/modelo" in signed_in.get("/api/model-memory?model=nonsense").get_json()["message"]
+
+
+def test_the_answers_in_english(signed_in, in_english):
+    data = signed_in.get("/api/model-memory?model=openai/gpt-oss-120b").get_json()
+    assert data["message"] == "≈ 80 GB of RAM · 1 machine · cached"
+    data = signed_in.get("/api/model-memory?model=acme/big").get_json()
+    assert data["message"] == "≈ 164 GB of RAM · 2 machines · downloaded when it starts"
+    assert "does not exist" in signed_in.get("/api/model-memory?model=acme/missing").get_json()["message"]
+    assert "organisation/model" in signed_in.get("/api/model-memory?model=nonsense").get_json()["message"]
+
+
+def test_the_live_check_speaks_the_reader_s_language(signed_in, in_english):
+    html = signed_in.get("/book").get_data(as_text=True)
+    assert "Searching Hugging Face" in html and "Could not check it." in html
+    assert "Buscando en Hugging Face" not in html
+
+
+def test_the_live_check_in_spanish_by_default(signed_in):
+    html = signed_in.get("/book").get_data(as_text=True)
+    assert "Buscando en Hugging Face" in html and "No se pudo comprobar." in html
+
+
+def test_the_booking_form_lists_the_catalogue_without_a_ram_field(signed_in):
+    html = signed_in.get("/book").get_data(as_text=True)
+    assert 'id="model_pick"' in html and 'value="openai/gpt-oss-120b"' in html
+    gpt = html.split('value="openai/gpt-oss-120b"', 1)[1].split("</li>", 1)[0]
+    assert '<span class="name">gpt-oss-120b</span><span class="org">openai</span>' in gpt
+    assert "80 GB de RAM" in gpt and "en caché" in gpt
+    llama = html.split('value="meta-llama/Llama-3.3-70B-Instruct"', 1)[1].split("</li>", 1)[0]
+    assert "160 GB de RAM" in llama and "2 equipos" in llama
+    assert 'name="memory_gb"' not in html
+    assert "Otro de Hugging Face" in html
+
+
+def _book(client, **data):
+    from datetime import timedelta
+
+    from splent_io.splent_feature_reservations import timeutil
+
+    start = timeutil.to_local(timeutil.next_half_hour()) + timedelta(days=1)
+    fmt = timeutil.FIELD_FORMAT
+    base = {"mode": "model", "start": start.strftime(fmt),
+            "end": (start + timedelta(hours=2)).strftime(fmt)}
+    base.update(data)
+    return client.post("/book", data=base)
+
+
+def _last():
+    from splent_io.splent_feature_reservations.models import Reservation
+
+    return Reservation.query.order_by(Reservation.id.desc()).first()
+
+
+def test_the_ram_comes_from_the_model_not_from_the_form(signed_in):
+    response = _book(signed_in, model_pick="__other__", model="acme/big", memory_gb="1")
+    assert response.status_code == 302
+    with signed_in.application.app_context():
+        r = _last()
+        assert (r.model, r.memory_gb, r.node_list) == ("acme/big", 164, [1, 2])
+
+
+def test_a_catalogue_pick_books_its_size(signed_in):
+    assert _book(signed_in, model_pick="openai/gpt-oss-120b").status_code == 302
+    with signed_in.application.app_context():
+        assert (_last().model, _last().memory_gb) == ("openai/gpt-oss-120b", 80)
+
+
+def test_a_model_hugging_face_does_not_know_cannot_be_booked(signed_in):
+    response = _book(signed_in, model_pick="__other__", model="acme/missing")
+    assert response.status_code == 400
+    assert "no existe" in response.get_data(as_text=True)
+    with signed_in.application.app_context():
+        assert _last() is None
+
+
+def test_the_booking_form_waits_for_the_check_of_a_typed_model(signed_in):
+    """The checker reads the model list as radios and tells the form what it
+    found, and the form, knowing a feature resolves models, keeps its button
+    off until a model typed by hand has been found to exist and fit."""
+    html = signed_in.get("/book").get_data(as_text=True)
+    assert "reservations:model-check" in html
+    assert 'input[name="model_pick"]:checked' in html
+    assert "getElementById('model_pick')" not in html
+    assert 'id="book-submit"' in html
+    assert "var GATE = true;" in html
