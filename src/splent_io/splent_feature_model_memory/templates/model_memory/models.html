@@ -4,42 +4,98 @@
 
 {% block content %}
 <style nonce="{{ csp_nonce() }}">
-.mm-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--s-border, #dee2e6); border-radius: var(--s-radius, .5rem); overflow: hidden; background: var(--s-surface, #fff); max-width: 56rem; }
-.mm-list > li { display: flex; align-items: center; gap: 1rem; padding: .8rem 1rem; }
-.mm-list > li + li { border-top: 1px solid var(--s-border, #dee2e6); }
-.mm-who { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
-.mm-who .name { display: block; font-weight: 600; overflow-wrap: anywhere; }
-.mm-who .org, .mm-who .note { display: block; font-size: .8rem; color: var(--s-muted, #6c757d); }
-.mm-tags { flex: none; display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
-.mm-tag { font-size: .75rem; font-weight: 500; padding: .15rem .5rem; border-radius: 999px; background: var(--s-subtle, #f1f3f5); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.mm-tag.is-cached { background: #e6f4ea; color: #1e6b34; }
-.mm-tag.is-many { background: #fff4e5; color: #8a4b00; }
-.mm-tag.is-missing { background: transparent; color: var(--s-muted, #6c757d); border: 1px dashed var(--s-border, #dee2e6); }
+.mm-table td, .mm-table th { vertical-align: middle; }
+.mm-table .mm-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mm-table .mm-node { text-align: center; white-space: nowrap; }
+.mm-name { font-weight: 600; overflow-wrap: anywhere; }
+.mm-org, .mm-note { display: block; font-size: .8rem; color: var(--s-text-muted, #6c757d); }
+.mm-yes { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 600; color: #1e6b34; background: #e6f4ea; border-radius: 999px; padding: .15rem .6rem; }
+.mm-yes::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #2f9e44; }
+.mm-no { color: var(--s-text-muted, #6c757d); }
+.mm-table th button { border: 0; background: none; padding: 0; font: inherit; color: inherit; white-space: nowrap; }
+.mm-table th button::after { content: "↕"; margin-left: .3rem; opacity: .45; }
+.mm-table th[aria-sort="ascending"] button::after { content: "▲"; opacity: 1; }
+.mm-table th[aria-sort="descending"] button::after { content: "▼"; opacity: 1; }
+.mm-many { font-size: .75rem; font-weight: 600; color: #8a4b00; background: #fff4e5; border-radius: 999px; padding: .1rem .5rem; }
+@media (max-width: 767.98px) {
+    .mm-table .mm-num, .mm-table .mm-node { text-align: left; }
+}
 </style>
 
-<h1 class="h2 mb-1"><b>{{ _('Available models') }}</b></h1>
-<p class="text-muted mb-4">{{ _('A downloaded model starts in a minute or so; the rest are downloaded when the booking starts, a few minutes the first time. Any other model from Hugging Face can be booked too, from «Book».') }}</p>
+<h1 class="h2 mb-4"><b>{{ _('Available models') }}</b></h1>
 
-<ul class="mm-list">
-{% for r in rows %}
-    {% set org, _sep, short = r.name.rpartition('/') %}
-    <li>
-        <span class="mm-who">
-            <span class="name">{{ short }}</span>
-            {% if org %}<span class="org">{{ org }}</span>{% endif %}
-            {% if r.note %}<span class="note">{{ r.note }}</span>{% endif %}
-        </span>
-        <span class="mm-tags">
-            {% if r.gb %}<span class="mm-tag">{{ _('%(gb)s GB of RAM', gb=r.gb) }}</span>{% endif %}
-            {% if r.machines and r.machines > 1 %}<span class="mm-tag is-many">{{ _('%(num)s machines', num=r.machines) }}</span>{% endif %}
-            {% if r.where is not none %}
-            <span class="mm-tag is-cached">{% if r.where %}{{ _('downloaded on %(where)s', where=nodes_label(r.where)) }}{% else %}{{ _('downloaded') }}{% endif %}</span>
-            {% else %}
-            <span class="mm-tag is-missing">{{ _('not downloaded yet') }}</span>
-            {% endif %}
-        </span>
-        <a class="btn btn-outline-primary btn-sm flex-none" href="{{ url_for('reservations.new', model=r.name) }}">{{ _('Book') }}</a>
-    </li>
-{% endfor %}
-</ul>
+<div class="table-responsive">
+<table class="table table-hover align-middle table-cards mm-table">
+    <thead class="table-dark">
+        <tr>
+            <th scope="col"><button type="button" data-sort="name">{{ _('Model') }}</button></th>
+            <th scope="col" class="mm-num"><button type="button" data-sort="gb">{{ _('RAM') }}</button></th>
+            <th scope="col" class="mm-num"><button type="button" data-sort="machines">{{ _('Machines') }}</button></th>
+            {% for node in nodes %}<th scope="col" class="mm-node"><button type="button" data-sort="n{{ loop.index }}">{{ node }}</button></th>{% endfor %}
+            <th scope="col"><span class="visually-hidden">{{ _('Book') }}</span></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+        {% set org, _sep, short = r.name.rpartition('/') %}
+        <tr data-name="{{ short|lower }}" data-gb="{{ r.gb or '' }}" data-machines="{{ r.machines or (99 if r.gb else '') }}"{% for on in r.on %} data-n{{ loop.index }}="{{ 1 if on else 0 }}"{% endfor %}>
+            <td data-label="{{ _('Model') }}">
+                <span class="mm-name">{{ short }}</span>
+                {% if org %}<span class="mm-org">{{ org }}</span>{% endif %}
+                {% if r.note %}<span class="mm-note">{{ r.note }}</span>{% endif %}
+            </td>
+            <td class="mm-num" data-label="{{ _('RAM') }}">
+                {% if r.gb %}{% if r.estimated %}<span title="{{ _('estimated from the size of its weights on Hugging Face') }}">≈ {{ r.gb }} GB</span>{% else %}{{ r.gb }} GB{% endif %}
+                {% else %}<span class="mm-no">{{ _('unknown') }}</span>{% endif %}
+            </td>
+            <td class="mm-num" data-label="{{ _('Machines') }}">
+                {% if r.machines and r.machines > 1 %}<span class="mm-many">{{ r.machines }}</span>
+                {% elif r.machines %}1
+                {% elif r.gb %}<span class="mm-no">{{ _('does not fit') }}</span>
+                {% else %}<span class="mm-no">—</span>{% endif %}
+            </td>
+            {% for node in nodes %}
+            <td class="mm-node" data-label="{{ node }}">
+                {% if r.on[loop.index0] %}<span class="mm-yes">{{ _('downloaded') }}</span>
+                {% else %}<span class="mm-no" aria-hidden="true">—</span><span class="visually-hidden">{{ _('not downloaded yet') }}</span>{% endif %}
+            </td>
+            {% endfor %}
+            <td class="text-end table-cards__actions">
+                <div><a class="btn btn-outline-primary" href="{{ url_for('reservations.new', model=r.name) }}">{{ _('Book') }}</a></div>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<script nonce="{{ csp_nonce() }}">
+(() => {
+    const table = document.querySelector('.mm-table');
+    const body = table.tBodies[0];
+    [...body.rows].forEach((row, i) => { row.dataset.i = i; });
+    let key = null, dir = 1;
+    table.querySelectorAll('th button[data-sort]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const k = button.dataset.sort;
+            dir = k === key ? -dir : (k === 'name' ? 1 : -1);
+            key = k;
+            const value = (row) => {
+                const v = row.dataset[key];
+                return key === 'name' ? v : (v === '' ? null : Number(v));
+            };
+            const rows = [...body.rows].sort((a, b) => {
+                const x = value(a), y = value(b);
+                if (x === y) return a.dataset.i - b.dataset.i;
+                if (x === null) return 1;
+                if (y === null) return -1;
+                return (key === 'name' ? x.localeCompare(y) : x - y) * dir;
+            });
+            body.append(...rows);
+            table.querySelectorAll('th[aria-sort]').forEach((th) => th.removeAttribute('aria-sort'));
+            button.closest('th').setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+        });
+    });
+})();
+</script>
 {% endblock %}

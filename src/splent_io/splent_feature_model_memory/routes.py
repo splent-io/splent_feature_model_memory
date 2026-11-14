@@ -49,31 +49,36 @@ def api_memory():
 @login_required
 def models():
     """The catalogue and whatever else the machines have downloaded: what
-    each needs, where it is already and a button to book it."""
+    each needs, on which machine it is already and a button to book it."""
     from splent_io.splent_feature_reservations import cached_where
     from splent_io.splent_feature_reservations.services import (
-        nodes_label,
+        node_names,
         nodes_needed,
     )
 
+    names = node_names()
+    every = list(range(1, len(names) + 1))
     where = cached_where()
-    rows = []
-    for name, gb, note in CATALOGUE:
-        rows.append(
-            {
-                "name": name,
-                "gb": gb,
-                "machines": nodes_needed(gb),
-                "note": note,
-                "where": where.pop(name.lower(), None),
-            }
-        )
-    # Downloaded by someone who booked a model not in the catalogue.
-    for name, nodes in sorted(where.items()):
-        rows.append(
-            {"name": name, "gb": None, "machines": None, "note": "", "where": nodes}
-        )
-    rows.sort(key=lambda r: r["where"] is None)
-    return render_template(
-        "model_memory/models.html", rows=rows, nodes_label=nodes_label
-    )
+
+    def row(name, gb, note, estimated=False):
+        nodes = where.pop(name.lower(), None)
+        # A cache that does not say which machine is the shared one: all.
+        on = set(every if nodes == [] else nodes or [])
+        return {
+            "name": name,
+            "gb": gb,
+            "estimated": estimated,
+            "machines": nodes_needed(gb) if gb else None,
+            "note": note,
+            "on": [n in on for n in every],
+            "downloaded": bool(on),
+        }
+
+    rows = [row(name, gb, note) for name, gb, note in CATALOGUE]
+    # Downloaded by someone who booked a model not in the catalogue: its
+    # size comes from Hugging Face, when it answers.
+    for name in sorted(where):
+        gb, _source = estimate(name)
+        rows.append(row(name, gb, "", estimated=gb is not None))
+    rows.sort(key=lambda r: (not r["downloaded"], r["gb"] or 10**6))
+    return render_template("model_memory/models.html", rows=rows, nodes=names)

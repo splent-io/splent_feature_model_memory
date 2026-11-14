@@ -28,6 +28,7 @@ def hf(monkeypatch):
         return answer
 
     monkeypatch.setattr(catalogue, "fetch_model_info", fake)
+    monkeypatch.setattr(catalogue, "_known", {})
     return answers
 
 

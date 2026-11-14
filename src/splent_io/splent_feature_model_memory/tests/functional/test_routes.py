@@ -181,19 +181,51 @@ def test_the_booking_form_waits_for_the_check_of_a_typed_model(signed_in):
 
 
 def test_the_models_page_says_what_is_downloaded_and_where(signed_in, monkeypatch):
+    import re
+
+    from splent_io.splent_feature_model_memory import catalogue
     from splent_io.splent_feature_reservations import registry
 
     monkeypatch.setattr(
-        registry, "_cached", [lambda: {"Qwen/Qwen3-8B": [2], "acme/extra": [1]}]
+        registry, "_cached", [lambda: {"Qwen/Qwen3-8B": [2], "acme/extra": [1, 2]}]
+    )
+    monkeypatch.setattr(
+        catalogue,
+        "fetch_model_info",
+        lambda m: {"safetensors": {"parameters": {"BF16": 7 * 10**9}}},
     )
     html = signed_in.get("/models").get_data(as_text=True)
-    assert "descargado en Spark 2" in html
-    assert "extra" in html and "descargado en Spark 1" in html
+    # A column per machine, one for the RAM and one for the machines needed.
+    heads = re.findall(r'<th scope="col"[^>]*><button[^>]*>([^<]*)</button></th>', html)
+    assert heads[:5] == ["Modelo", "RAM", "Equipos", "Spark 1", "Spark 2"]
+
+    def row(name):
+        start = html.index(f'<span class="mm-name">{name}</span>')
+        return html[start : html.index("</tr>", start)]
+
+    qwen = re.findall(
+        r'data-label="(Spark \d)">\s*(<span class="mm-\w+")', row("Qwen3-8B")
+    )
+    assert qwen == [
+        ("Spark 1", '<span class="mm-no"'),
+        ("Spark 2", '<span class="mm-yes"'),
+    ]
+    assert "28 GB" in row("Qwen3-8B")
+    # Not in the catalogue: its size comes from Hugging Face, marked as such.
+    assert "≈ 26 GB" in row("extra") and row("extra").count("mm-yes") == 2
+    assert row("Llama-3.3-70B-Instruct").count('class="mm-many">2<') == 1
     assert "aún sin descargar" in html
     assert "/book?model=Qwen" in html
     assert 'href="/models"' in html
     # The downloaded ones come first.
     assert html.index("Qwen3-8B") < html.index("gpt-oss-20b")
+    # Every column but the button can be sorted, and each row carries what it is sorted by.
+    for key in ("name", "gb", "machines", "n1", "n2"):
+        assert f'data-sort="{key}"' in html
+    assert (
+        'data-name="qwen3-8b" data-gb="28" data-machines="1" data-n1="0" data-n2="1"'
+        in html
+    )
 
 
 def test_the_models_page_needs_an_account(test_client):

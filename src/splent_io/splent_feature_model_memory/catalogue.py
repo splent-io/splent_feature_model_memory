@@ -24,7 +24,8 @@ CATALOGUE = [
     ("google/gemma-3-27b-it", 68, _l("understands images")),
     ("mistralai/Mistral-Small-3.2-24B-Instruct-2506", 60, ""),
     ("meta-llama/Llama-3.1-8B-Instruct", 28, ""),
-    ("meta-llama/Llama-3.3-70B-Instruct", 160, _l("needs two machines")),
+    ("meta-llama/Llama-3.3-70B-Instruct", 160, ""),
+    ("jagalindo/uvl-qwen2.5-coder-7b-sft-merged", 27, _l("tuned to write UVL models")),
 ]
 
 BYTES_PER_TYPE = {
@@ -43,6 +44,9 @@ BYTES_PER_TYPE = {
 }
 HF_ID = re.compile(r"^[A-Za-z0-9][\w.-]{0,95}/[\w.-]{1,95}$")
 HF_API = "https://huggingface.co/api/models/"
+#: What Hugging Face said about each model already asked for: the weights do
+#: not change size, and the models page asks for every downloaded one.
+_known: dict[str, int] = {}
 
 
 def suggestions():
@@ -90,6 +94,11 @@ def estimate(model: str):
         return gb, _("lab catalogue")
     if not HF_ID.match(model):
         return None, _("Type organisation/model, like Qwen/Qwen3-8B.")
+    if model.lower() in _known:
+        total = _known[model.lower()]
+        return _gb(total), _(
+            "Hugging Face: %(gb)s GB of weights + margin", gb=f"{total / 1e9:.0f}"
+        )
     try:
         info = fetch_model_info(model)
     except (OSError, ValueError):
@@ -99,10 +108,14 @@ def estimate(model: str):
     total = _weights_bytes(info)
     if not total:
         return None, _("Hugging Face does not say how big it is; pick another one.")
-    weights = total / 1e9
-    return math.ceil(weights * 1.1 + 10), _(
-        "Hugging Face: %(gb)s GB of weights + margin", gb=f"{weights:.0f}"
+    _known[model.lower()] = total
+    return _gb(total), _(
+        "Hugging Face: %(gb)s GB of weights + margin", gb=f"{total / 1e9:.0f}"
     )
+
+
+def _gb(total_bytes: int) -> int:
+    return math.ceil(total_bytes / 1e9 * 1.1 + 10)
 
 
 def resolve(model: str):
