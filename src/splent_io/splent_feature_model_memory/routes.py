@@ -4,7 +4,12 @@ from flask_babel import ngettext
 from flask_login import login_required
 
 from splent_io.splent_feature_model_memory import model_memory_bp
-from splent_io.splent_feature_model_memory.catalogue import CATALOGUE, estimate
+from splent_io.splent_feature_model_memory.catalogue import (
+    CATALOGUE,
+    canonical_estimate,
+    estimate,
+    hf_url,
+)
 
 
 @model_memory_bp.route("/api/model-memory", methods=["GET"])
@@ -12,7 +17,7 @@ from splent_io.splent_feature_model_memory.catalogue import CATALOGUE, estimate
 def api_memory():
     from splent_io.splent_feature_reservations.services import nodes_needed
 
-    gb, source = estimate(request.args.get("model", ""))
+    gb, source, name = canonical_estimate(request.args.get("model", ""))
     if gb is None:
         return jsonify(ok=False, message=source)
     n = nodes_needed(gb)
@@ -22,12 +27,13 @@ def api_memory():
         return jsonify(
             ok=False,
             gb=gb,
+            model=name,
             message=_(
                 "Needs ≈ %(gb)s GB of RAM and does not fit; try a quantised version.",
                 gb=gb,
             ),
         )
-    in_cache = request.args.get("model", "").strip().lower() in cached_models()
+    in_cache = name.lower() in cached_models()
     if in_cache:
         text = ngettext(
             "≈ %(gb)s GB of RAM · %(num)d machine · already downloaded",
@@ -42,7 +48,9 @@ def api_memory():
             n,
             gb=gb,
         )
-    return jsonify(ok=True, gb=gb, machines=n, cached=in_cache, message=text)
+    return jsonify(
+        ok=True, gb=gb, machines=n, cached=in_cache, model=name, message=text
+    )
 
 
 @model_memory_bp.route("/models", methods=["GET"])
@@ -50,7 +58,7 @@ def api_memory():
 def models():
     """The catalogue and whatever else the machines have downloaded: what
     each needs, on which machine it is already and a button to book it."""
-    from splent_io.splent_feature_reservations import cached_where
+    from splent_io.splent_feature_reservations import cached_spelling, cached_where
     from splent_io.splent_feature_reservations.services import (
         node_names,
         nodes_needed,
@@ -66,6 +74,7 @@ def models():
         on = set(every if nodes == [] else nodes or [])
         return {
             "name": name,
+            "url": hf_url(name),
             "gb": gb,
             "estimated": estimated,
             "machines": nodes_needed(gb) if gb else None,
@@ -77,7 +86,9 @@ def models():
     rows = [row(name, gb, note) for name, gb, note in CATALOGUE]
     # Downloaded by someone who booked a model not in the catalogue: its
     # size comes from Hugging Face, when it answers.
-    for name in sorted(where):
+    spelling = cached_spelling()
+    for key in sorted(where):
+        name = spelling.get(key, key)
         gb, _source = estimate(name)
         rows.append(row(name, gb, "", estimated=gb is not None))
     rows.sort(key=lambda r: (not r["downloaded"], r["gb"] or 10**6))

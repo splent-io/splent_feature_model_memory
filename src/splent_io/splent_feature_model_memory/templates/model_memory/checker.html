@@ -44,6 +44,13 @@
             .then(function (r) { return r.json(); })
             .then(function (data) {
                 if (asked !== name) return;
+                // A pasted link becomes the name the booking keeps.
+                var p = picked();
+                if (data.model && data.model !== name && (p === null || p === OTHER)
+                        && input.value.trim() === name) {
+                    input.value = data.model;
+                    name = asked = data.model;
+                }
                 say(data.message, !data.ok);
                 tell(name, !!data.ok, data.gb);
             })

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-14 02:11+0000\n"
+"POT-Creation-Date: 2026-11-14 11:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,106 +23,128 @@ msgstr ""
 msgid "Available models"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:19
+#: src/splent_io/splent_feature_model_memory/catalogue.py:30
 msgid "fast, good for trying things"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:20
-msgid "tiny: what a small model can and cannot do"
-msgstr ""
-
-#: src/splent_io/splent_feature_model_memory/catalogue.py:21
+#: src/splent_io/splent_feature_model_memory/catalogue.py:31
 msgid "small, open data and code"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:22
-#: src/splent_io/splent_feature_model_memory/catalogue.py:23
+#: src/splent_io/splent_feature_model_memory/catalogue.py:32
+#: src/splent_io/splent_feature_model_memory/catalogue.py:33
 msgid "small"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:24
+#: src/splent_io/splent_feature_model_memory/catalogue.py:34
 msgid "small and fast, understands images"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:25
 #: src/splent_io/splent_feature_model_memory/catalogue.py:35
+#: src/splent_io/splent_feature_model_memory/catalogue.py:45
 msgid "small, understands images"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:26
+#: src/splent_io/splent_feature_model_memory/catalogue.py:36
 msgid "European, good in Spanish"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:27
+#: src/splent_io/splent_feature_model_memory/catalogue.py:37
 msgid "open data and code"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:28
+#: src/splent_io/splent_feature_model_memory/catalogue.py:38
 msgid "for code; the base of the UVL model"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:29
+#: src/splent_io/splent_feature_model_memory/catalogue.py:39
 msgid "tuned to write UVL models"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:33
+#: src/splent_io/splent_feature_model_memory/catalogue.py:43
 msgid "made for Spanish and the other languages of Spain"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:38
-#: src/splent_io/splent_feature_model_memory/catalogue.py:40
-#: src/splent_io/splent_feature_model_memory/catalogue.py:41
+#: src/splent_io/splent_feature_model_memory/catalogue.py:48
+#: src/splent_io/splent_feature_model_memory/catalogue.py:52
+#: src/splent_io/splent_feature_model_memory/catalogue.py:53
 msgid "understands images"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:39
-#: src/splent_io/splent_feature_model_memory/catalogue.py:43
+#: src/splent_io/splent_feature_model_memory/catalogue.py:49
+msgid "embeddings for searching documents; API only"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:50
+#: src/splent_io/splent_feature_model_memory/catalogue.py:55
 msgid "fast, understands images"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:42
+#: src/splent_io/splent_feature_model_memory/catalogue.py:51
+msgid "for code, fast"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:54
 msgid "the most capable that fits on one machine"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:109
+#: src/splent_io/splent_feature_model_memory/catalogue.py:252
+#: src/splent_io/splent_feature_model_memory/catalogue.py:259
 msgid "lab catalogue"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:111
-msgid "Type organisation/model, like Qwen/Qwen3-8B."
+#: src/splent_io/splent_feature_model_memory/catalogue.py:255
+msgid ""
+"Type organisation/model, like Qwen/Qwen3-8B, or paste its Hugging Face "
+"link."
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:115
-#: src/splent_io/splent_feature_model_memory/catalogue.py:128
+#: src/splent_io/splent_feature_model_memory/catalogue.py:267
+msgid "Hugging Face is not answering; try again in a while."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:269
+msgid "That model does not exist on Hugging Face (or it is private)."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:271
+#: src/splent_io/splent_feature_model_memory/catalogue.py:292
+msgid "Hugging Face does not say how big it is; pick another one."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:276
+msgid "GGUF models are taken from the main branch."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:280
+#, python-format
+msgid ""
+"Choose a quantisation: paste the link of its folder or file, or add it "
+"after a colon (%(example)s). This repo has: %(quants)s."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:288
+msgid "That repo has no GGUF files; type it without the colon."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:305
 #, python-format
 msgid "Hugging Face: %(gb)s GB of weights + margin"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:120
-msgid "Hugging Face is not answering; try again in a while."
-msgstr ""
-
-#: src/splent_io/splent_feature_model_memory/catalogue.py:122
-msgid "That model does not exist on Hugging Face (or it is private)."
-msgstr ""
-
-#: src/splent_io/splent_feature_model_memory/catalogue.py:125
-msgid "Hugging Face does not say how big it is; pick another one."
-msgstr ""
-
-#: src/splent_io/splent_feature_model_memory/routes.py:26
+#: src/splent_io/splent_feature_model_memory/routes.py:32
 #, python-format
 msgid "Needs ≈ %(gb)s GB of RAM and does not fit; try a quantised version."
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/routes.py:33
+#: src/splent_io/splent_feature_model_memory/routes.py:39
 #, python-format
 msgid "≈ %(gb)s GB of RAM · %(num)d machine · already downloaded"
 msgid_plural "≈ %(gb)s GB of RAM · %(num)d machines · already downloaded"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/splent_io/splent_feature_model_memory/routes.py:40
+#: src/splent_io/splent_feature_model_memory/routes.py:46
 #, python-format
 msgid "≈ %(gb)s GB of RAM · %(num)d machine · downloaded when it starts"
 msgid_plural "≈ %(gb)s GB of RAM · %(num)d machines · downloaded when it starts"

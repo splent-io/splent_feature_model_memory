@@ -57,7 +57,7 @@
         {% set org, _sep, short = r.name.rpartition('/') %}
         <tr data-name="{{ short|lower }}" data-text="{{ (r.name ~ ' ' ~ (r.note or ''))|lower }}" data-gb="{{ r.gb or '' }}" data-machines="{{ r.machines or (99 if r.gb else '') }}"{% for on in r.on %} data-n{{ loop.index }}="{{ 1 if on else 0 }}"{% endfor %}>
             <td data-label="{{ _('Model') }}">
-                {% if org %}<a class="mm-hf" href="https://huggingface.co/{{ r.name }}" target="_blank" rel="noopener noreferrer" title="{{ _('See it on Hugging Face') }}"><span class="mm-name">{{ short }}</span><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5M11.5 9.5V13H3V4.5h3.5"/></svg><span class="visually-hidden"> ({{ _('opens Hugging Face in a new tab') }})</span></a>
+                {% if org %}<a class="mm-hf" href="{{ r.url }}" target="_blank" rel="noopener noreferrer" title="{{ _('See it on Hugging Face') }}"><span class="mm-name">{{ short }}</span><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5M11.5 9.5V13H3V4.5h3.5"/></svg><span class="visually-hidden"> ({{ _('opens Hugging Face in a new tab') }})</span></a>
                 {% else %}<span class="mm-name">{{ short }}</span>{% endif %}
                 {% if org %}<span class="mm-org">{{ org }}</span>{% endif %}
                 {% if r.note %}<span class="mm-note">{{ r.note }}</span>{% endif %}

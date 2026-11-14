@@ -14,11 +14,25 @@ def no_network(test_app, monkeypatch):
     monkeypatch.setitem(test_app.config, "RESERVATIONS_NODE_MEMORY_GB", 110)
     monkeypatch.setitem(test_app.config, "MODEL_MEMORY_CACHED", "openai/gpt-oss-120b")
 
-    def fake(model):
+    def fake(model, revision=""):
         if model == "acme/big":
             return {"safetensors": {"parameters": {"BF16": 70_000_000_000}}}
         if model == "acme/nosize":
             return {}
+        if model == "acme/Next-GGUF":
+            return {
+                "siblings": [
+                    {"rfilename": "Next-Q4_K_M.gguf", "size": 20_000_000_000},
+                    {
+                        "rfilename": "IQ4/Next-UD-IQ4_XS-00001-of-00002.gguf",
+                        "size": 30_000_000_000,
+                    },
+                    {
+                        "rfilename": "IQ4/Next-UD-IQ4_XS-00002-of-00002.gguf",
+                        "size": 30_000_000_000,
+                    },
+                ]
+            }
         return None
 
     monkeypatch.setattr(catalogue, "fetch_model_info", fake)
@@ -61,7 +75,9 @@ def test_a_model_too_big_for_everything_is_not_ok(signed_in, monkeypatch):
     monkeypatch.setattr(
         catalogue,
         "fetch_model_info",
-        lambda m: {"safetensors": {"parameters": {"BF16": 200_000_000_000}}},
+        lambda m, revision="": {
+            "safetensors": {"parameters": {"BF16": 200_000_000_000}}
+        },
     )
     data = signed_in.get("/api/model-memory?model=acme/huge").get_json()
     assert not data["ok"] and "cuantizada" in data["message"]
@@ -205,7 +221,7 @@ def test_the_models_page_says_what_is_downloaded_and_where(
     monkeypatch.setattr(
         catalogue,
         "fetch_model_info",
-        lambda m: {"safetensors": {"parameters": {"BF16": 7 * 10**9}}},
+        lambda m, revision="": {"safetensors": {"parameters": {"BF16": 7 * 10**9}}},
     )
     html = signed_in.get("/models").get_data(as_text=True)
     # A column per machine, one for the RAM and one for the machines needed.
@@ -265,3 +281,44 @@ def test_the_models_page_counts_searches_and_pages(signed_in, monkeypatch):
 
 def test_the_models_page_needs_an_account(test_client):
     assert test_client.get("/models").status_code == 302
+
+
+GGUF_FOLDER = "https://huggingface.co/acme/Next-GGUF/blob/main/IQ4/Next-UD-IQ4_XS-00001-of-00002.gguf"
+
+
+def test_a_pasted_link_comes_back_as_the_name_to_book(signed_in):
+    from urllib.parse import quote
+
+    data = signed_in.get("/api/model-memory?model=" + quote(GGUF_FOLDER)).get_json()
+    assert data["ok"] and data["model"] == "acme/Next-GGUF:UD-IQ4_XS"
+    assert data["gb"] == 70 and data["machines"] == 1
+    data = signed_in.get(
+        "/api/model-memory?model="
+        + quote("https://huggingface.co/OpenAI/gpt-oss-120b/tree/main")
+    ).get_json()
+    assert data["model"] == "openai/gpt-oss-120b" and data["cached"]
+
+
+def test_a_pasted_link_is_booked_by_its_name(signed_in):
+    response = _book(signed_in, model_pick="__other__", model=GGUF_FOLDER)
+    assert response.status_code == 302
+    with signed_in.application.app_context():
+        r = _last()
+        assert (r.model, r.memory_gb) == ("acme/Next-GGUF:UD-IQ4_XS", 70)
+
+
+def test_a_gguf_repo_without_a_quantisation_cannot_be_booked(signed_in):
+    response = _book(signed_in, model_pick="__other__", model="acme/Next-GGUF")
+    assert response.status_code == 400
+    assert "Q4_K_M, UD-IQ4_XS" in response.get_data(as_text=True)
+    with signed_in.application.app_context():
+        assert _last() is None
+
+
+def test_the_models_page_links_gguf_names_to_their_repo(signed_in, monkeypatch):
+    from splent_io.splent_feature_reservations import registry
+
+    monkeypatch.setattr(registry, "_cached", [lambda: {"acme/Next-GGUF:Q4_K_M": [1]}])
+    html = signed_in.get("/models").get_data(as_text=True)
+    assert 'href="https://huggingface.co/acme/Next-GGUF"' in html
+    assert "acme/Next-GGUF:Q4_K_M" in html

@@ -21,8 +21,8 @@ def in_a_request(test_app):
 def hf(monkeypatch):
     answers = {}
 
-    def fake(model):
-        answer = answers.get(model)
+    def fake(model, revision=""):
+        answer = answers.get(model + (f"@{revision}" if revision else ""))
         if isinstance(answer, Exception):
             raise answer
         return answer
@@ -118,7 +118,7 @@ def test_names_that_are_not_hugging_face_ids_are_not_sent(hf, name):
 def test_fetch_reads_json_and_treats_404_and_401_as_unknown(monkeypatch):
     def opener(status=None, body=b"{}"):
         def urlopen(url, timeout):
-            assert url == catalogue.HF_API + "acme/m" and timeout == 8
+            assert url == catalogue.HF_API + "acme/m?blobs=true" and timeout == 8
             if status:
                 raise urllib.error.HTTPError(url, status, "x", {}, io.BytesIO())
             return io.BytesIO(body)
@@ -163,9 +163,164 @@ def test_the_reasons_in_english(hf):
         )
         assert (
             catalogue.estimate("nonsense")[1]
-            == "Type organisation/model, like Qwen/Qwen3-8B."
+            == "Type organisation/model, like Qwen/Qwen3-8B, or paste its Hugging Face link."
         )
     assert catalogue.estimate("acme/model") == (
         164,
         "Hugging Face: 140 GB de pesos + margen",
     )
+
+
+# -- links, branches and GGUF ---------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text, ref",
+    [
+        ("acme/m", ("acme/m", "", "", "")),
+        ("acme/m:Q4_K_M", ("acme/m", "Q4_K_M", "", "")),
+        ("acme/m@v2", ("acme/m", "", "v2", "")),
+        ("https://huggingface.co/acme/m", ("acme/m", "", "", "")),
+        ("huggingface.co/acme/m/", ("acme/m", "", "", "")),
+        ("https://hf.co/acme/m?x=1#top", ("acme/m", "", "", "")),
+        ("https://huggingface.co/models/acme/m", ("acme/m", "", "", "")),
+        ("https://huggingface.co/acme/m/tree/main", ("acme/m", "", "", "")),
+        ("https://huggingface.co/acme/m/tree/v2", ("acme/m", "", "v2", "")),
+        (
+            "https://huggingface.co/acme/m-GGUF/tree/main/UD-IQ4_XS",
+            ("acme/m-GGUF", "", "", "UD-IQ4_XS"),
+        ),
+        (
+            "https://huggingface.co/acme/m-GGUF/resolve/main/m-Q8_0.gguf?download=true",
+            ("acme/m-GGUF", "", "", "m-Q8_0.gguf"),
+        ),
+    ],
+)
+def test_parse_reads_ids_names_and_links(text, ref):
+    assert tuple(catalogue.parse(text)) == ref
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "https://huggingface.co/datasets/acme/d",
+        "https://huggingface.co/spaces/acme/s",
+        "https://huggingface.co/acme",
+        "https://example.com/acme/m",
+        "https://huggingface.co/acme/m/tree/a%20b",
+        "acme/m:",
+        "acme/m@",
+    ],
+)
+def test_parse_refuses_what_is_not_a_model(text):
+    assert catalogue.parse(text) is None
+
+
+@pytest.mark.parametrize(
+    "path, tag",
+    [
+        ("Qwen3-8B-Q4_K_M.gguf", "Q4_K_M"),
+        ("UD-IQ4_XS/Next-UD-IQ4_XS-00001-of-00003.gguf", "UD-IQ4_XS"),
+        ("other-name.Q5_K_S.gguf", "Q5_K_S"),
+        ("BF16/weights-00002-of-00002.gguf", "BF16"),
+        ("mmproj-F16.gguf", None),
+        ("README.md", None),
+    ],
+)
+def test_gguf_tags(path, tag):
+    assert (
+        catalogue.gguf_tag(
+            path, "acme/Qwen3-8B-GGUF" if "Qwen3" in path else "acme/Next-GGUF"
+        )
+        == tag
+    )
+
+
+def _gguf_repo():
+    return {
+        "siblings": [
+            {"rfilename": "README.md", "size": 10},
+            {"rfilename": "mmproj-F16.gguf", "size": 9},
+            {"rfilename": "Next-Q4_K_M.gguf", "size": 20_000_000_000},
+            {
+                "rfilename": "UD-IQ4_XS/Next-UD-IQ4_XS-00001-of-00002.gguf",
+                "size": 50_000_000_000,
+            },
+            {
+                "rfilename": "UD-IQ4_XS/Next-UD-IQ4_XS-00002-of-00002.gguf",
+                "size": 44_000_000_000,
+            },
+        ]
+    }
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "https://huggingface.co/acme/Next-GGUF/tree/main/UD-IQ4_XS",
+        "https://huggingface.co/acme/Next-GGUF/blob/main/UD-IQ4_XS/Next-UD-IQ4_XS-00002-of-00002.gguf",
+        "acme/Next-GGUF:ud-iq4_xs",
+        "acme/next-gguf:UD-IQ4_XS",
+    ],
+)
+def test_a_gguf_link_becomes_repo_colon_quant(hf, text):
+    hf["acme/Next-GGUF"] = hf["acme/next-gguf"] = _gguf_repo()
+    gb, source, name = catalogue.canonical_estimate(text)
+    assert name.endswith(":UD-IQ4_XS") and name.lower() == "acme/next-gguf:ud-iq4_xs"
+    # llama.cpp takes no share up front: 94 GB of weights fit on one GB10.
+    assert gb == 104 and source.startswith("Hugging Face: 94 GB")
+    assert catalogue.canonical(text) == (name, None)
+
+
+def test_a_gguf_repo_without_a_quantisation_says_which_there_are(hf):
+    hf["acme/Next-GGUF"] = _gguf_repo()
+    name, why = catalogue.canonical("https://huggingface.co/acme/Next-GGUF")
+    assert name is None
+    assert "acme/Next-GGUF:Q4_K_M" in why and "Q4_K_M, UD-IQ4_XS" in why
+
+
+def test_wrong_quantisations_and_branches(hf):
+    hf["acme/Next-GGUF"] = _gguf_repo()
+    hf["acme/model"] = {"safetensors": {"parameters": {"BF16": 1_000_000_000}}}
+    assert catalogue.canonical("acme/Next-GGUF:Q2_K")[0] is None
+    assert catalogue.canonical("acme/Next-GGUF@v2")[0] is None
+    assert catalogue.canonical("acme/model:Q4_K_M")[0] is None
+
+
+def test_a_branch_is_kept_and_sized_from_it(hf):
+    hf["acme/model@v2"] = {"safetensors": {"parameters": {"BF16": 10_000_000_000}}}
+    assert catalogue.canonical_estimate(
+        "https://huggingface.co/acme/model/tree/v2"
+    ) == (
+        32,
+        "Hugging Face: 20 GB de pesos + margen",
+        "acme/model@v2",
+    )
+
+
+def test_links_to_the_catalogue_keep_its_spelling(hf):
+    hf["qwen/qwen3-8b"] = RuntimeError("must not be asked")
+    assert catalogue.canonical("https://huggingface.co/Qwen/Qwen3-8B/tree/main") == (
+        "Qwen/Qwen3-8B",
+        None,
+    )
+    assert catalogue.canonical(" qwen/QWEN3-8b ") == ("Qwen/Qwen3-8B", None)
+
+
+def test_the_answer_is_remembered(hf):
+    hf["acme/Next-GGUF"] = _gguf_repo()
+    name = catalogue.canonical("acme/Next-GGUF:Q4_K_M")[0]
+    hf["acme/Next-GGUF"] = RuntimeError("must not be asked again")
+    assert catalogue.estimate(name)[0] == 30
+
+
+@pytest.mark.parametrize(
+    "name, url",
+    [
+        ("acme/m", "https://huggingface.co/acme/m"),
+        ("acme/m-GGUF:Q4_K_M", "https://huggingface.co/acme/m-GGUF"),
+        ("acme/m@v2", "https://huggingface.co/acme/m/tree/v2"),
+    ],
+)
+def test_hf_url(name, url):
+    assert catalogue.hf_url(name) == url
