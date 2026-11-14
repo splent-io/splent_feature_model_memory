@@ -48,8 +48,27 @@ def api_memory():
             n,
             gb=gb,
         )
+    from splent_io.splent_feature_reservations import registry
+
+    start = (
+        registry.start_estimate(name, gb, in_cache)
+        if hasattr(registry, "start_estimate")
+        else None
+    )
+    if start:
+        text += " · " + (
+            _("starts in ~%(num)s min", num=start["minutes"])
+            if start["measured"]
+            else _("starts in ~%(num)s min (estimate)", num=start["minutes"])
+        )
     return jsonify(
-        ok=True, gb=gb, machines=n, cached=in_cache, model=name, message=text
+        ok=True,
+        gb=gb,
+        machines=n,
+        cached=in_cache,
+        model=name,
+        message=text,
+        start_minutes=start["minutes"] if start else None,
     )
 
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-14 11:03+0000\n"
+"POT-Creation-Date: 2026-11-14 15:08+0000\n"
 "PO-Revision-Date: 2026-11-13 14:09+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: src/splent_io/splent_feature_model_memory/__init__.py:36
+#: src/splent_io/splent_feature_model_memory/__init__.py:42
 #: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:3
 #: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:40
 msgid "Available models"
@@ -89,12 +89,7 @@ msgstr "para código, rápido"
 msgid "the most capable that fits on one machine"
 msgstr "el más capaz que cabe en un equipo"
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:252
-#: src/splent_io/splent_feature_model_memory/catalogue.py:259
-msgid "lab catalogue"
-msgstr "catálogo del laboratorio"
-
-#: src/splent_io/splent_feature_model_memory/catalogue.py:255
+#: src/splent_io/splent_feature_model_memory/catalogue.py:256
 msgid ""
 "Type organisation/model, like Qwen/Qwen3-8B, or paste its Hugging Face "
 "link."
@@ -102,24 +97,28 @@ msgstr ""
 "Escribe organización/modelo, como Qwen/Qwen3-8B, o pega su enlace de "
 "Hugging Face."
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:267
+#: src/splent_io/splent_feature_model_memory/catalogue.py:263
+msgid "lab catalogue"
+msgstr "catálogo del laboratorio"
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:271
 msgid "Hugging Face is not answering; try again in a while."
 msgstr "Hugging Face no responde; prueba en un rato."
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:269
+#: src/splent_io/splent_feature_model_memory/catalogue.py:275
 msgid "That model does not exist on Hugging Face (or it is private)."
 msgstr "Ese modelo no existe en Hugging Face (o es privado)."
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:271
-#: src/splent_io/splent_feature_model_memory/catalogue.py:292
+#: src/splent_io/splent_feature_model_memory/catalogue.py:281
+#: src/splent_io/splent_feature_model_memory/catalogue.py:314
 msgid "Hugging Face does not say how big it is; pick another one."
 msgstr "Hugging Face no dice cuánto ocupa; elige otro."
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:276
+#: src/splent_io/splent_feature_model_memory/catalogue.py:288
 msgid "GGUF models are taken from the main branch."
 msgstr "Los modelos GGUF se toman de la rama main."
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:280
+#: src/splent_io/splent_feature_model_memory/catalogue.py:294
 #, python-format
 msgid ""
 "Choose a quantisation: paste the link of its folder or file, or add it "
@@ -128,11 +127,11 @@ msgstr ""
 "Elige una cuantización: pega el enlace de su carpeta o fichero, o añádela"
 " tras dos puntos (%(example)s). Este repositorio tiene: %(quants)s."
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:288
+#: src/splent_io/splent_feature_model_memory/catalogue.py:306
 msgid "That repo has no GGUF files; type it without the colon."
 msgstr "Ese repositorio no tiene ficheros GGUF; escríbelo sin los dos puntos."
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:305
+#: src/splent_io/splent_feature_model_memory/catalogue.py:329
 #, python-format
 msgid "Hugging Face: %(gb)s GB of weights + margin"
 msgstr "Hugging Face: %(gb)s GB de pesos + margen"
@@ -155,6 +154,16 @@ msgid "≈ %(gb)s GB of RAM · %(num)d machine · downloaded when it starts"
 msgid_plural "≈ %(gb)s GB of RAM · %(num)d machines · downloaded when it starts"
 msgstr[0] "≈ %(gb)s GB de RAM · %(num)d equipo · se descarga al empezar"
 msgstr[1] "≈ %(gb)s GB de RAM · %(num)d equipos · se descarga al empezar"
+
+#: src/splent_io/splent_feature_model_memory/routes.py:60
+#, python-format
+msgid "starts in ~%(num)s min"
+msgstr "arranca en ~%(num)s min"
+
+#: src/splent_io/splent_feature_model_memory/routes.py:62
+#, python-format
+msgid "starts in ~%(num)s min (estimate)"
+msgstr "arranca en ~%(num)s min (estimado)"
 
 #: src/splent_io/splent_feature_model_memory/templates/model_memory/checker.html:15
 msgid "Searching Hugging Face…"

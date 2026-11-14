@@ -56,7 +56,7 @@ def test_the_api_needs_an_account(test_client):
 def test_a_catalogue_model_fits_one_machine_and_is_cached(signed_in):
     data = signed_in.get("/api/model-memory?model=openai/gpt-oss-120b").get_json()
     assert data["ok"] and data["gb"] == 80 and data["machines"] == 1 and data["cached"]
-    assert data["message"] == "≈ 80 GB de RAM · 1 equipo · ya descargado"
+    assert data["message"].startswith("≈ 80 GB de RAM · 1 equipo · ya descargado")
 
 
 def test_hugging_face_sizes_need_both_machines(signed_in):
@@ -68,7 +68,9 @@ def test_hugging_face_sizes_need_both_machines(signed_in):
         and data["machines"] == 2
         and not data["cached"]
     )
-    assert data["message"] == "≈ 164 GB de RAM · 2 equipos · se descarga al empezar"
+    assert data["message"].startswith(
+        "≈ 164 GB de RAM · 2 equipos · se descarga al empezar"
+    )
 
 
 def test_a_model_too_big_for_everything_is_not_ok(signed_in, monkeypatch):
@@ -100,9 +102,11 @@ def test_unknown_or_unsized_models_say_why(signed_in):
 
 def test_the_answers_in_english(signed_in, in_english):
     data = signed_in.get("/api/model-memory?model=openai/gpt-oss-120b").get_json()
-    assert data["message"] == "≈ 80 GB of RAM · 1 machine · already downloaded"
+    assert data["message"].startswith("≈ 80 GB of RAM · 1 machine · already downloaded")
     data = signed_in.get("/api/model-memory?model=acme/big").get_json()
-    assert data["message"] == "≈ 164 GB of RAM · 2 machines · downloaded when it starts"
+    assert data["message"].startswith(
+        "≈ 164 GB of RAM · 2 machines · downloaded when it starts"
+    )
     assert (
         "does not exist"
         in signed_in.get("/api/model-memory?model=acme/missing").get_json()["message"]
@@ -111,6 +115,29 @@ def test_the_answers_in_english(signed_in, in_english):
         "organisation/model"
         in signed_in.get("/api/model-memory?model=nonsense").get_json()["message"]
     )
+
+
+def test_the_check_says_what_the_start_will_take(signed_in, monkeypatch):
+    from splent_io.splent_feature_reservations import registry
+
+    asked = []
+
+    def estimator(models):
+        asked.extend(models)
+        return {"acme/big": (1500, False), "openai/gpt-oss-120b": (290, True)}
+
+    monkeypatch.setattr(registry, "_estimators", [estimator])
+    data = signed_in.get("/api/model-memory?model=acme/big").get_json()
+    assert asked == [("acme/big", 164, False)]
+    assert data["start_minutes"] == 25
+    assert data["message"].endswith(
+        "se descarga al empezar · arranca en ~25 min (estimado)"
+    )
+    data = signed_in.get("/api/model-memory?model=openai/gpt-oss-120b").get_json()
+    assert data["message"].endswith("ya descargado · arranca en ~5 min")
+    monkeypatch.setattr(registry, "_estimators", [lambda models: {}])
+    data = signed_in.get("/api/model-memory?model=acme/big").get_json()
+    assert data["start_minutes"] is None and "arranca" not in data["message"]
 
 
 def test_the_live_check_speaks_the_reader_s_language(signed_in, in_english):
