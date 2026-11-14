@@ -108,7 +108,20 @@ def test_the_live_check_in_spanish_by_default(signed_in):
     assert "Buscando en Hugging Face" in html and "No se pudo comprobar." in html
 
 
-def test_the_booking_form_lists_the_catalogue_without_a_ram_field(signed_in):
+@pytest.fixture
+def huge_model():
+    """A catalogue entry too big for one machine (the real catalogue has none)."""
+    from splent_io.splent_feature_model_memory import catalogue
+
+    entry = ("acme/Huge-200B", 160, "")
+    catalogue.CATALOGUE.append(entry)
+    yield entry
+    catalogue.CATALOGUE.remove(entry)
+
+
+def test_the_booking_form_lists_the_catalogue_without_a_ram_field(
+    signed_in, huge_model
+):
     html = signed_in.get("/book").get_data(as_text=True)
     assert 'id="model_pick"' in html and 'value="openai/gpt-oss-120b"' in html
     gpt = html.split('value="openai/gpt-oss-120b"', 1)[1].split("</li>", 1)[0]
@@ -116,10 +129,8 @@ def test_the_booking_form_lists_the_catalogue_without_a_ram_field(signed_in):
         '<span class="name">gpt-oss-120b</span><span class="org">openai</span>' in gpt
     )
     assert "80 GB de RAM" in gpt and "descargado" in gpt
-    llama = html.split('value="meta-llama/Llama-3.3-70B-Instruct"', 1)[1].split(
-        "</li>", 1
-    )[0]
-    assert "160 GB de RAM" in llama and "2 equipos" in llama
+    huge = html.split('value="acme/Huge-200B"', 1)[1].split("</li>", 1)[0]
+    assert "160 GB de RAM" in huge and "2 equipos" in huge
     assert 'name="memory_gb"' not in html
     assert "Otro de Hugging Face" in html
 
@@ -180,7 +191,9 @@ def test_the_booking_form_waits_for_the_check_of_a_typed_model(signed_in):
     assert "var GATE = true;" in html
 
 
-def test_the_models_page_says_what_is_downloaded_and_where(signed_in, monkeypatch):
+def test_the_models_page_says_what_is_downloaded_and_where(
+    signed_in, monkeypatch, huge_model
+):
     import re
 
     from splent_io.splent_feature_model_memory import catalogue
@@ -213,7 +226,7 @@ def test_the_models_page_says_what_is_downloaded_and_where(signed_in, monkeypatc
     assert "28 GB" in row("Qwen3-8B")
     # Not in the catalogue: its size comes from Hugging Face, marked as such.
     assert "≈ 26 GB" in row("extra") and row("extra").count("mm-yes") == 2
-    assert row("Llama-3.3-70B-Instruct").count('class="mm-many">2<') == 1
+    assert row("Huge-200B").count('class="mm-many">2<') == 1
     assert "aún sin descargar" in html
     assert "/book?model=Qwen" in html
     assert 'href="/models"' in html

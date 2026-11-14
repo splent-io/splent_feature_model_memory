@@ -19,12 +19,11 @@ CATALOGUE = [
     ("openai/gpt-oss-20b", 24, _l("fast, good for trying things")),
     ("openai/gpt-oss-120b", 80, _l("the most capable that fits on one machine")),
     ("Qwen/Qwen3-8B", 28, ""),
-    ("Qwen/Qwen3-30B-A3B", 75, _l("mixture of experts, fast")),
-    ("Qwen/Qwen3-32B", 80, ""),
-    ("google/gemma-3-27b-it", 68, _l("understands images")),
-    ("mistralai/Mistral-Small-3.2-24B-Instruct-2506", 60, ""),
+    ("Qwen/Qwen3.8-27B", 71, _l("understands images")),
+    ("Qwen/Qwen3.6-35B-A3B", 89, _l("fast, understands images")),
+    ("google/gemma-4-31B-it", 79, _l("understands images")),
+    ("google/gemma-4-26B-A4B-it", 67, _l("fast, understands images")),
     ("meta-llama/Llama-3.1-8B-Instruct", 28, ""),
-    ("meta-llama/Llama-3.3-70B-Instruct", 160, ""),
     ("jagalindo/uvl-qwen2.5-coder-7b-sft-merged", 27, _l("tuned to write UVL models")),
 ]
 

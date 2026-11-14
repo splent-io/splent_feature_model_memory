@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-14 00:04+0000\n"
+"POT-Creation-Date: 2026-11-14 00:32+0000\n"
 "PO-Revision-Date: 2026-11-13 14:09+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -33,40 +33,42 @@ msgid "the most capable that fits on one machine"
 msgstr "el más capaz que cabe en un equipo"
 
 #: src/splent_io/splent_feature_model_memory/catalogue.py:22
-msgid "mixture of experts, fast"
-msgstr "mezcla de expertos, rápido"
-
 #: src/splent_io/splent_feature_model_memory/catalogue.py:24
 msgid "understands images"
 msgstr "admite imágenes"
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:28
+#: src/splent_io/splent_feature_model_memory/catalogue.py:23
+#: src/splent_io/splent_feature_model_memory/catalogue.py:25
+msgid "fast, understands images"
+msgstr "rápido, admite imágenes"
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:27
 msgid "tuned to write UVL models"
 msgstr "ajustado para escribir modelos UVL"
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:94
+#: src/splent_io/splent_feature_model_memory/catalogue.py:93
 msgid "lab catalogue"
 msgstr "catálogo del laboratorio"
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:96
+#: src/splent_io/splent_feature_model_memory/catalogue.py:95
 msgid "Type organisation/model, like Qwen/Qwen3-8B."
 msgstr "Escribe organización/modelo, como Qwen/Qwen3-8B."
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:100
-#: src/splent_io/splent_feature_model_memory/catalogue.py:113
+#: src/splent_io/splent_feature_model_memory/catalogue.py:99
+#: src/splent_io/splent_feature_model_memory/catalogue.py:112
 #, python-format
 msgid "Hugging Face: %(gb)s GB of weights + margin"
 msgstr "Hugging Face: %(gb)s GB de pesos + margen"
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:105
+#: src/splent_io/splent_feature_model_memory/catalogue.py:104
 msgid "Hugging Face is not answering; try again in a while."
 msgstr "Hugging Face no responde; prueba en un rato."
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:107
+#: src/splent_io/splent_feature_model_memory/catalogue.py:106
 msgid "That model does not exist on Hugging Face (or it is private)."
 msgstr "Ese modelo no existe en Hugging Face (o es privado)."
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:110
+#: src/splent_io/splent_feature_model_memory/catalogue.py:109
 msgid "Hugging Face does not say how big it is; pick another one."
 msgstr "Hugging Face no dice cuánto ocupa; elige otro."
 
@@ -163,4 +165,3 @@ msgstr "aún sin descargar"
 
 #~ msgid "needs two machines"
 #~ msgstr "necesita dos equipos"
-
