@@ -8,6 +8,10 @@
 .mm-table .mm-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mm-table .mm-node { text-align: center; white-space: nowrap; }
 .mm-name { font-weight: 600; overflow-wrap: anywhere; }
+.mm-hf { color: inherit; text-decoration: none; }
+.mm-hf svg { margin-left: .3rem; vertical-align: -1px; color: var(--s-text-muted, #6c757d); }
+.mm-hf:hover .mm-name, .mm-hf:focus-visible .mm-name { color: var(--s-primary, #0061eb); text-decoration: underline; }
+.mm-hf:hover svg { color: var(--s-primary, #0061eb); }
 .mm-org, .mm-note { display: block; font-size: .8rem; color: var(--s-text-muted, #6c757d); }
 .mm-yes { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 600; color: #1e6b34; background: #e6f4ea; border-radius: 999px; padding: .15rem .6rem; }
 .mm-yes::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #2f9e44; }
@@ -17,12 +21,25 @@
 .mm-table th[aria-sort="ascending"] button::after { content: "▲"; opacity: 1; }
 .mm-table th[aria-sort="descending"] button::after { content: "▼"; opacity: 1; }
 .mm-many { font-size: .75rem; font-weight: 600; color: #8a4b00; background: #fff4e5; border-radius: 999px; padding: .1rem .5rem; }
+.mm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1rem; }
+.mm-head h1 { margin: 0; }
+.mm-total { font-size: .85rem; font-weight: 600; vertical-align: middle; color: var(--s-text-muted, #6c757d); background: var(--s-subtle, #f1f3f5); border-radius: 999px; padding: .2rem .65rem; margin-left: .4rem; font-variant-numeric: tabular-nums; }
+.mm-search { max-width: 18rem; }
+.mm-foot { margin-top: .75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.mm-shown { font-size: .85rem; color: var(--s-text-muted, #6c757d); font-variant-numeric: tabular-nums; }
+.mm-pager .pagination { display: flex; gap: 3px; list-style: none; margin: 0; padding: 0; }
+.mm-pager .page-link { display: block; min-width: 2.1rem; text-align: center; background: var(--s-surface, #fff); cursor: pointer; line-height: 1.2; }
+.mm-pager .page-item.disabled .page-link { cursor: default; }
+.mm-empty { color: var(--s-text-muted, #6c757d); padding: 1rem 0; }
 @media (max-width: 767.98px) {
     .mm-table .mm-num, .mm-table .mm-node { text-align: left; }
 }
 </style>
 
-<h1 class="h2 mb-4"><b>{{ _('Available models') }}</b></h1>
+<div class="mm-head">
+    <h1 class="h2"><b>{{ _('Available models') }}</b><span class="mm-total" title="{{ _('models') }}">{{ rows|length }}</span></h1>
+    <input type="search" class="form-control mm-search" placeholder="{{ _('Search') }}" aria-label="{{ _('Search models') }}" autocomplete="off">
+</div>
 
 <div class="table-responsive">
 <table class="table table-hover align-middle table-cards mm-table">
@@ -38,9 +55,10 @@
     <tbody>
     {% for r in rows %}
         {% set org, _sep, short = r.name.rpartition('/') %}
-        <tr data-name="{{ short|lower }}" data-gb="{{ r.gb or '' }}" data-machines="{{ r.machines or (99 if r.gb else '') }}"{% for on in r.on %} data-n{{ loop.index }}="{{ 1 if on else 0 }}"{% endfor %}>
+        <tr data-name="{{ short|lower }}" data-text="{{ (r.name ~ ' ' ~ (r.note or ''))|lower }}" data-gb="{{ r.gb or '' }}" data-machines="{{ r.machines or (99 if r.gb else '') }}"{% for on in r.on %} data-n{{ loop.index }}="{{ 1 if on else 0 }}"{% endfor %}>
             <td data-label="{{ _('Model') }}">
-                <span class="mm-name">{{ short }}</span>
+                {% if org %}<a class="mm-hf" href="https://huggingface.co/{{ r.name }}" target="_blank" rel="noopener noreferrer" title="{{ _('See it on Hugging Face') }}"><span class="mm-name">{{ short }}</span><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5M11.5 9.5V13H3V4.5h3.5"/></svg><span class="visually-hidden"> ({{ _('opens Hugging Face in a new tab') }})</span></a>
+                {% else %}<span class="mm-name">{{ short }}</span>{% endif %}
                 {% if org %}<span class="mm-org">{{ org }}</span>{% endif %}
                 {% if r.note %}<span class="mm-note">{{ r.note }}</span>{% endif %}
             </td>
@@ -68,13 +86,63 @@
     </tbody>
 </table>
 </div>
+<p class="mm-empty" hidden>{{ _('No model matches.') }}</p>
+<div class="mm-foot">
+    <span class="mm-shown" aria-live="polite"></span>
+    <nav class="mm-pager" aria-label="{{ _('Pages') }}"><ul class="pagination pagination-sm"></ul></nav>
+</div>
 
 <script nonce="{{ csp_nonce() }}">
 (() => {
+    const PAGE = 10;
     const table = document.querySelector('.mm-table');
     const body = table.tBodies[0];
-    [...body.rows].forEach((row, i) => { row.dataset.i = i; });
-    let key = null, dir = 1;
+    const search = document.querySelector('.mm-search');
+    const shown = document.querySelector('.mm-shown');
+    const pager = document.querySelector('.mm-pager ul');
+    const empty = document.querySelector('.mm-empty');
+    const T = {
+        range: {{ _('%(first)s–%(last)s of %(total)s', first='F', last='L', total='N')|tojson }},
+        prev: {{ _('Previous')|tojson }},
+        next: {{ _('Next')|tojson }},
+    };
+    let rows = [...body.rows];
+    rows.forEach((row, i) => { row.dataset.i = i; });
+    let key = null, dir = 1, page = 0;
+
+    function render() {
+        const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const hits = rows.filter((row) => words.every((w) => row.dataset.text.includes(w)));
+        const pages = Math.max(1, Math.ceil(hits.length / PAGE));
+        page = Math.min(page, pages - 1);
+        const from = page * PAGE, to = Math.min(hits.length, from + PAGE);
+        rows.forEach((row) => { row.hidden = true; });
+        hits.slice(from, to).forEach((row) => { row.hidden = false; });
+        body.append(...rows);
+        empty.hidden = hits.length > 0;
+        shown.textContent = hits.length ? T.range.replace('F', from + 1).replace('L', to).replace('N', hits.length) : '';
+        pager.replaceChildren();
+        if (pages < 2) return;
+        const item = (label, target, opts = {}) => {
+            const li = document.createElement('li');
+            li.className = 'page-item' + (opts.active ? ' active' : '') + (opts.disabled ? ' disabled' : '');
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'page-link';
+            b.textContent = label;
+            if (opts.label) b.setAttribute('aria-label', opts.label);
+            if (opts.active) b.setAttribute('aria-current', 'page');
+            if (opts.disabled) b.disabled = true;
+            b.addEventListener('click', () => { page = target; render(); table.scrollIntoView({block: 'nearest'}); });
+            li.append(b);
+            pager.append(li);
+        };
+        item('‹', page - 1, {disabled: page === 0, label: T.prev});
+        for (let p = 0; p < pages; p++) item(String(p + 1), p, {active: p === page});
+        item('›', page + 1, {disabled: page === pages - 1, label: T.next});
+    }
+
+    search.addEventListener('input', () => { page = 0; render(); });
     table.querySelectorAll('th button[data-sort]').forEach((button) => {
         button.addEventListener('click', () => {
             const k = button.dataset.sort;
@@ -84,18 +152,20 @@
                 const v = row.dataset[key];
                 return key === 'name' ? v : (v === '' ? null : Number(v));
             };
-            const rows = [...body.rows].sort((a, b) => {
+            rows.sort((a, b) => {
                 const x = value(a), y = value(b);
                 if (x === y) return a.dataset.i - b.dataset.i;
                 if (x === null) return 1;
                 if (y === null) return -1;
                 return (key === 'name' ? x.localeCompare(y) : x - y) * dir;
             });
-            body.append(...rows);
             table.querySelectorAll('th[aria-sort]').forEach((th) => th.removeAttribute('aria-sort'));
             button.closest('th').setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+            page = 0;
+            render();
         });
     });
+    render();
 })();
 </script>
 {% endblock %}

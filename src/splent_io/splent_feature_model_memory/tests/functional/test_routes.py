@@ -235,8 +235,30 @@ def test_the_models_page_says_what_is_downloaded_and_where(
     # Every column but the button can be sorted, and each row carries what it is sorted by.
     for key in ("name", "gb", "machines", "n1", "n2"):
         assert f'data-sort="{key}"' in html
+    assert 'data-name="qwen3-8b" data-text="qwen/qwen3-8b "' in html
+    assert 'data-gb="28" data-machines="1" data-n1="0" data-n2="1"' in html
+
+
+def test_the_models_page_counts_searches_and_pages(signed_in, monkeypatch):
+    import re
+
+    from splent_io.splent_feature_model_memory import catalogue
+    from splent_io.splent_feature_reservations import registry
+
+    monkeypatch.setattr(registry, "_cached", [lambda: {"acme/extra": [1]}])
+    html = signed_in.get("/models").get_data(as_text=True)
+    rows = html.count("<tr data-name=")
+    assert rows == len(catalogue.CATALOGUE) + 1
+    assert re.search(rf'<span class="mm-total"[^>]*>{rows}</span>', html)
+    assert 'type="search"' in html and 'placeholder="Buscar"' in html
+    # The search also looks at the organisation and the note, in the reader's language.
+    assert 'data-text="bsc-lt/salamandra-7b-instruct-2606 hecho para el español' in html
+    assert "Ningún modelo coincide." in html
+    assert "de N" in html  # the range, «1–10 de 22»
+    assert 'class="mm-pager"' in html
+    # Each name links to its Hugging Face page, in a new tab.
     assert (
-        'data-name="qwen3-8b" data-gb="28" data-machines="1" data-n1="0" data-n2="1"'
+        '<a class="mm-hf" href="https://huggingface.co/Qwen/Qwen3-8B" target="_blank" rel="noopener noreferrer"'
         in html
     )
 

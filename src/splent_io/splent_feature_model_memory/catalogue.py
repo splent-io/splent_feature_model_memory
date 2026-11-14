@@ -17,14 +17,30 @@ from flask_babel import lazy_gettext as _l
 #: (Hugging Face id, GB to serve it with vLLM, note)
 CATALOGUE = [
     ("openai/gpt-oss-20b", 24, _l("fast, good for trying things")),
-    ("openai/gpt-oss-120b", 80, _l("the most capable that fits on one machine")),
-    ("Qwen/Qwen3-8B", 28, ""),
-    ("Qwen/Qwen3.8-27B", 71, _l("understands images")),
-    ("Qwen/Qwen3.6-35B-A3B", 89, _l("fast, understands images")),
-    ("google/gemma-4-31B-it", 79, _l("understands images")),
-    ("google/gemma-4-26B-A4B-it", 67, _l("fast, understands images")),
-    ("meta-llama/Llama-3.1-8B-Instruct", 28, ""),
+    ("Qwen/Qwen3.5-0.8B", 12, _l("tiny: what a small model can and cannot do")),
+    ("HuggingFaceTB/SmolLM3-3B", 17, _l("small, open data and code")),
+    ("ibm-granite/granite-4.2-3b", 19, _l("small")),
+    ("microsoft/Phi-4-mini-instruct", 19, _l("small")),
+    ("Qwen/Qwen3.5-4B", 21, _l("small and fast, understands images")),
+    ("google/gemma-4-E2B-it", 22, _l("small, understands images")),
+    ("mistralai/Ministral-3-8B-Instruct-2512", 22, _l("European, good in Spanish")),
+    ("allenai/Olmo-3-7B-Instruct", 27, _l("open data and code")),
+    ("Qwen/Qwen2.5-Coder-7B-Instruct", 27, _l("for code; the base of the UVL model")),
     ("jagalindo/uvl-qwen2.5-coder-7b-sft-merged", 27, _l("tuned to write UVL models")),
+    (
+        "BSC-LT/salamandra-7b-instruct-2606",
+        28,
+        _l("made for Spanish and the other languages of Spain"),
+    ),
+    ("google/gemma-4-E4B-it", 28, _l("small, understands images")),
+    ("Qwen/Qwen3-8B", 28, ""),
+    ("meta-llama/Llama-3.1-8B-Instruct", 28, ""),
+    ("Qwen/Qwen3.5-9B", 32, _l("understands images")),
+    ("google/gemma-4-26B-A4B-it", 67, _l("fast, understands images")),
+    ("Qwen/Qwen3.8-27B", 71, _l("understands images")),
+    ("google/gemma-4-31B-it", 79, _l("understands images")),
+    ("openai/gpt-oss-120b", 80, _l("the most capable that fits on one machine")),
+    ("Qwen/Qwen3.6-35B-A3B", 89, _l("fast, understands images")),
 ]
 
 BYTES_PER_TYPE = {

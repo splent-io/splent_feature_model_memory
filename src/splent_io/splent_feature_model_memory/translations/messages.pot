@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-14 00:34+0000\n"
+"POT-Creation-Date: 2026-11-14 02:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,7 +19,7 @@ msgstr ""
 
 #: src/splent_io/splent_feature_model_memory/__init__.py:36
 #: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:3
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:25
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:40
 msgid "Available models"
 msgstr ""
 
@@ -28,46 +28,85 @@ msgid "fast, good for trying things"
 msgstr ""
 
 #: src/splent_io/splent_feature_model_memory/catalogue.py:20
-msgid "the most capable that fits on one machine"
+msgid "tiny: what a small model can and cannot do"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:21
+msgid "small, open data and code"
 msgstr ""
 
 #: src/splent_io/splent_feature_model_memory/catalogue.py:22
-#: src/splent_io/splent_feature_model_memory/catalogue.py:24
-msgid "understands images"
+#: src/splent_io/splent_feature_model_memory/catalogue.py:23
+msgid "small"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:23
+#: src/splent_io/splent_feature_model_memory/catalogue.py:24
+msgid "small and fast, understands images"
+msgstr ""
+
 #: src/splent_io/splent_feature_model_memory/catalogue.py:25
-msgid "fast, understands images"
+#: src/splent_io/splent_feature_model_memory/catalogue.py:35
+msgid "small, understands images"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:26
+msgid "European, good in Spanish"
 msgstr ""
 
 #: src/splent_io/splent_feature_model_memory/catalogue.py:27
+msgid "open data and code"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:28
+msgid "for code; the base of the UVL model"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:29
 msgid "tuned to write UVL models"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:93
+#: src/splent_io/splent_feature_model_memory/catalogue.py:33
+msgid "made for Spanish and the other languages of Spain"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:38
+#: src/splent_io/splent_feature_model_memory/catalogue.py:40
+#: src/splent_io/splent_feature_model_memory/catalogue.py:41
+msgid "understands images"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:39
+#: src/splent_io/splent_feature_model_memory/catalogue.py:43
+msgid "fast, understands images"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:42
+msgid "the most capable that fits on one machine"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/catalogue.py:109
 msgid "lab catalogue"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:95
+#: src/splent_io/splent_feature_model_memory/catalogue.py:111
 msgid "Type organisation/model, like Qwen/Qwen3-8B."
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:99
-#: src/splent_io/splent_feature_model_memory/catalogue.py:112
+#: src/splent_io/splent_feature_model_memory/catalogue.py:115
+#: src/splent_io/splent_feature_model_memory/catalogue.py:128
 #, python-format
 msgid "Hugging Face: %(gb)s GB of weights + margin"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:104
+#: src/splent_io/splent_feature_model_memory/catalogue.py:120
 msgid "Hugging Face is not answering; try again in a while."
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:106
+#: src/splent_io/splent_feature_model_memory/catalogue.py:122
 msgid "That model does not exist on Hugging Face (or it is private)."
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/catalogue.py:109
+#: src/splent_io/splent_feature_model_memory/catalogue.py:125
 msgid "Hugging Face does not say how big it is; pick another one."
 msgstr ""
 
@@ -98,43 +137,84 @@ msgstr ""
 msgid "Could not check it."
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:31
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:42
-msgid "Model"
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:40
+msgid "models"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:32
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:47
-msgid "RAM"
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:41
+msgid "Search"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:33
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:51
-msgid "Machines"
-msgstr ""
-
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:35
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:64
-msgid "Book"
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:41
+msgid "Search models"
 msgstr ""
 
 #: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:48
-msgid "estimated from the size of its weights on Hugging Face"
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:59
+msgid "Model"
 msgstr ""
 
 #: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:49
-msgid "unknown"
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:65
+msgid "RAM"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:54
-msgid "does not fit"
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:50
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:69
+msgid "Machines"
 msgstr ""
 
-#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:59
-msgid "downloaded"
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:52
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:82
+msgid "Book"
 msgstr ""
 
 #: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:60
+msgid "See it on Hugging Face"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:60
+msgid "opens Hugging Face in a new tab"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:66
+msgid "estimated from the size of its weights on Hugging Face"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:67
+msgid "unknown"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:72
+msgid "does not fit"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:77
+msgid "downloaded"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:78
 msgid "not downloaded yet"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:89
+msgid "No model matches."
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:92
+msgid "Pages"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:105
+#, python-format
+msgid "%(first)s–%(last)s of %(total)s"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:106
+msgid "Previous"
+msgstr ""
+
+#: src/splent_io/splent_feature_model_memory/templates/model_memory/models.html:107
+msgid "Next"
 msgstr ""
 
